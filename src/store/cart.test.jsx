@@ -1,0 +1,40 @@
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router-dom'
+import { describe, expect, it } from 'vitest'
+import App from '../App'
+
+describe('商品购物链路', () => {
+  it('加入商品后更新购物车数量和订单金额', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter initialEntries={['/products/salmon-portion']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    await user.click(screen.getByRole('button', { name: '加入购物车' }))
+    expect(screen.getByTestId('cart-count')).toHaveTextContent('1')
+
+    await user.click(within(screen.getByRole('navigation')).getByRole('link', { name: /购物车/ }))
+    expect(screen.getByTestId('order-total')).toHaveTextContent('¥268')
+    expect(screen.getByText('金额均为演示数据')).toBeInTheDocument()
+  })
+
+  it('提交演示支付后进入结果页而不是空购物车', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter initialEntries={['/products/salmon-portion']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    await user.click(screen.getByRole('button', { name: '加入购物车' }))
+    await user.click(within(screen.getByRole('navigation')).getByRole('link', { name: /购物车/ }))
+    await user.click(screen.getByRole('link', { name: /确认订单/ }))
+    await user.click(screen.getByRole('button', { name: /提交演示支付/ }))
+
+    expect(screen.getByRole('heading', { name: '演示支付完成' })).toBeInTheDocument()
+    expect(screen.getByText(/不产生真实扣款/)).toBeInTheDocument()
+  })
+})

@@ -1,0 +1,82 @@
+import { ArrowRight, BadgeAlert, CircleDollarSign, Gift, Send } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { giftCardPlans } from '../data/mockData'
+import { useDemo } from '../store/DemoContext'
+
+const statusText = {
+  unredeemed: '未兑入',
+  redeemed: '已兑入余额',
+  transfer_pending: '转赠中',
+  return_pending: '退卡审核中',
+}
+
+export default function GiftCardsPage() {
+  const { giftCards, notice, purchaseGiftCardPlan } = useDemo()
+
+  return (
+    <div className="page gift-cards-page">
+      <header className="gift-hero">
+        <div>
+          <span className="demo-pill">礼品卡与金额为演示数据</span>
+          <h1>把一顿好味道，留给对方选择。</h1>
+          <p>不记名礼品卡 · 单张最高 ¥1000 · 只能现金单独购买</p>
+        </div>
+        <Gift size={52} strokeWidth={1.2} aria-hidden="true" />
+      </header>
+
+      {notice && <div className="notice-bar" role="status">{notice}</div>}
+
+      <section className="gift-section">
+        <div className="section-heading">
+          <div>
+            <h2>选择礼品卡</h2>
+            <p>购买不进入商品购物车，不可用余额</p>
+          </div>
+        </div>
+        <div className="plan-grid">
+          {giftCardPlans.map((plan) => (
+            <article className={plan.total === 1688 ? 'gift-plan gift-plan--featured' : 'gift-plan'} key={plan.id}>
+              <div>
+                <small>{plan.label}</small>
+                <strong>¥{plan.total}</strong>
+                <p>{plan.cards.length > 1 ? `${plan.cards.map((amount) => `¥${amount}`).join(' + ')} 多张组合` : '单张礼品卡'}</p>
+              </div>
+              <button type="button" onClick={() => purchaseGiftCardPlan(plan)}>演示现金购买</button>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="gift-section gift-section--owned">
+        <div className="section-heading">
+          <div>
+            <h2>我的礼品卡</h2>
+            <p>状态与关联账户均为演示数据</p>
+          </div>
+        </div>
+        <div className="owned-cards">
+          {giftCards.map((card) => (
+            <Link className={`owned-card owned-card--${card.status}`} to={`/gift-cards/${card.id}`} key={card.id}>
+              <div className="owned-card-top">
+                <span>{statusText[card.status]}</span>
+                <small>{card.id}</small>
+              </div>
+              <strong>¥{card.amount}</strong>
+              <div className="owned-card-bottom">
+                <span>不记名 · 转赠 {card.transferCount || 0} 次</span>
+                <ArrowRight size={18} />
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="gift-rules">
+        <h2>使用前，请先看清</h2>
+        <div><CircleDollarSign size={20} /><p><strong>一次性全额兑入</strong><span>兑入后只成为商城余额，不能恢复为礼品卡。</span></p></div>
+        <div><Send size={20} /><p><strong>转赠与兑入互斥</strong><span>转赠中不能兑入，领取后再由持卡人决定。</span></p></div>
+        <div><BadgeAlert size={20} /><p><strong>仅未兑入可退卡</strong><span>需人工审核，最终退款低于面值，均为演示。</span></p></div>
+      </section>
+    </div>
+  )
+}
