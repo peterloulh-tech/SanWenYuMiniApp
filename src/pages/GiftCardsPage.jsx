@@ -8,6 +8,7 @@ const statusText = {
   redeemed: '已兑入余额',
   transfer_pending: '转赠中',
   return_pending: '退卡审核中',
+  returned: '已退卡/失效',
 }
 
 export default function GiftCardsPage() {

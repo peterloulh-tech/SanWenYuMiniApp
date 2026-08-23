@@ -1,21 +1,18 @@
-const RETURN_REFUND_RATE = 0.97
-const RETURN_DEDUCTION_RATE = 0.03
-const RETURN_POLICY_VERSION = 'demo-2026-08-3pct'
+import { fromCents, requireCentAmount } from './money'
 
-function toCents(amount) {
-  return Math.round(amount * 100)
-}
-
-function fromCents(amount) {
-  return amount / 100
-}
+export const GIFT_CARD_RETURN_POLICY = Object.freeze({
+  version: 'demo-2026-08-3pct',
+  refundRate: 0.97,
+  deductionRate: 0.03,
+})
 
 export function createGiftCard({ amount, paymentMethod }) {
   if (!Number.isFinite(amount) || amount <= 0) throw new Error('礼品卡面值必须大于 0 元')
-  if (amount > 1000) throw new Error('单张礼品卡最高 1000 元')
+  const amountCents = requireCentAmount(amount, '礼品卡面值')
+  if (amountCents > 100000) throw new Error('单张礼品卡最高 1000 元')
   if (paymentMethod !== 'cash') throw new Error('礼品卡只能现金单独购买')
   return {
-    amount,
+    amount: fromCents(amountCents),
     status: 'unredeemed',
     anonymous: true,
     transferCount: 0,
@@ -26,12 +23,15 @@ export function createGiftCard({ amount, paymentMethod }) {
 
 export function createGiftCardsFromPlan({ total, cards, paymentMethod }) {
   if (!Array.isArray(cards) || cards.length === 0) throw new Error('礼品卡套餐至少包含一张卡')
-  if (total === 1688 && (cards.length !== 2 || !cards.includes(1000) || !cards.includes(688))) {
+  const totalCents = requireCentAmount(total, '礼品卡套餐总额')
+  if (totalCents <= 0) throw new Error('礼品卡套餐总额必须大于 0 元')
+  if (totalCents === 168800 && (cards.length !== 2 || !cards.includes(1000) || !cards.includes(688))) {
     throw new Error('1688 元组合必须拆分为 1000 元卡和 688 元卡')
   }
-  const cardTotal = cards.reduce((sum, amount) => sum + toCents(amount), 0)
-  if (cardTotal !== toCents(total)) throw new Error('礼品卡套餐总额与单卡面值不一致')
-  return cards.map((amount) => createGiftCard({ amount, paymentMethod }))
+  const createdCards = cards.map((amount) => createGiftCard({ amount, paymentMethod }))
+  const cardTotalCents = createdCards.reduce((sum, card) => sum + requireCentAmount(card.amount, '礼品卡面值'), 0)
+  if (cardTotalCents !== totalCents) throw new Error('礼品卡套餐总额与单卡面值不一致')
+  return createdCards
 }
 
 export function redeemCard(card) {
@@ -55,16 +55,16 @@ export function transferCard(card) {
 
 export function requestCardReturn(card) {
   if (card.status !== 'unredeemed') throw new Error('仅未兑入礼品卡可申请退卡')
-  const amountCents = toCents(card.amount)
-  const estimatedRefundCents = Math.round(amountCents * RETURN_REFUND_RATE)
+  const amountCents = requireCentAmount(card.amount, '礼品卡面值')
+  const estimatedRefundCents = Math.round(amountCents * GIFT_CARD_RETURN_POLICY.refundRate)
   return {
     ...card,
     status: 'return_pending',
     estimatedRefund: fromCents(estimatedRefundCents),
     deductionAmount: fromCents(amountCents - estimatedRefundCents),
-    refundRate: RETURN_REFUND_RATE,
-    deductionRate: RETURN_DEDUCTION_RATE,
-    returnPolicyVersion: RETURN_POLICY_VERSION,
+    refundRate: GIFT_CARD_RETURN_POLICY.refundRate,
+    deductionRate: GIFT_CARD_RETURN_POLICY.deductionRate,
+    returnPolicyVersion: GIFT_CARD_RETURN_POLICY.version,
     reviewRequired: true,
   }
 }

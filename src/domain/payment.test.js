@@ -22,6 +22,8 @@ describe('商品演示支付拆分', () => {
 
   it('按分精确拆分小数金额', () => {
     expect(splitPayment(268.88, 68.01, 'wechat')).toEqual({ balance: 68.01, external: 200.87 })
+    expect(() => splitPayment(0.001, 0, 'wechat')).toThrow('演示订单金额最多精确到分')
+    expect(() => splitPayment(268, 0.001, 'wechat')).toThrow('演示余额最多精确到分')
   })
 
   it('商品收银台不接受礼品卡作为支付方式', () => {

@@ -224,6 +224,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .owned-card--redeemed { background: #66736d; }
 .owned-card--transfer_pending { background: #ba684e; }
 .owned-card--return_pending { background: #766448; }
+.owned-card--returned { background: #66736d; }
 .owned-card-top, .owned-card-bottom { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .owned-card-top span { padding: 4px 7px; border-radius: 99px; background: rgba(255,255,255,.16); font-size: 9px; }
 .owned-card-top small { color: rgba(255,255,255,.65); font-size: 8px; }
@@ -242,6 +243,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .gift-card-large--redeemed { background: #66736d; }
 .gift-card-large--transfer_pending { background: #ba684e; }
 .gift-card-large--return_pending { background: #766448; }
+.gift-card-large--returned { background: #66736d; }
 .gift-card-large > div { display: flex; align-items: center; gap: 8px; font-size: 10px; }
 .gift-card-large > strong { font-family: Georgia, serif; font-size: 44px; }
 .gift-card-large > p { margin: 0; color: rgba(255,255,255,.62); font-size: 9px; }

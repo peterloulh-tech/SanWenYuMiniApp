@@ -10,6 +10,7 @@ import {
 describe('礼品卡核心规则', () => {
   it('限制单张最高 1000 元且只能用现金单独购买', () => {
     expect(() => createGiftCard({ amount: 1001, paymentMethod: 'cash' })).toThrow('单张礼品卡最高 1000 元')
+    expect(() => createGiftCard({ amount: 688.001, paymentMethod: 'cash' })).toThrow('礼品卡面值最多精确到分')
     expect(() => createGiftCard({ amount: 500, paymentMethod: 'balance' })).toThrow('礼品卡只能现金单独购买')
     expect(createGiftCard({ amount: 688, paymentMethod: 'cash' })).toMatchObject({ amount: 688, status: 'unredeemed', anonymous: true })
   })
@@ -28,6 +29,11 @@ describe('礼品卡核心规则', () => {
       cards: [844, 844],
       paymentMethod: 'cash',
     })).toThrow('1688 元组合必须拆分为 1000 元卡和 688 元卡')
+    expect(() => createGiftCardsFromPlan({
+      total: 1688.001,
+      cards: [844, 844],
+      paymentMethod: 'cash',
+    })).toThrow('礼品卡套餐总额最多精确到分')
   })
 
   it('未兑入卡只能一次性全额兑入且兑入后不可逆', () => {

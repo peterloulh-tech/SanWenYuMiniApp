@@ -8,6 +8,7 @@ const statusText = {
   redeemed: '已兑入余额',
   transfer_pending: '转赠中',
   return_pending: '退卡审核中',
+  returned: '已退卡/失效',
 }
 
 export default function GiftCardDetailPage() {
@@ -62,6 +63,7 @@ export default function GiftCardDetailPage() {
 
       {card.status === 'redeemed' && <div className="locked-note"><CircleAlert size={18} /> 已全额兑入商城余额，礼品卡已失效且不可恢复、转赠或退卡。</div>}
       {card.status === 'return_pending' && <div className="locked-note"><CircleAlert size={18} /> 退卡资格审核中（演示），当前统一按 3% 折损，预计退款 ¥{card.estimatedRefund}。</div>}
+      {card.status === 'returned' && <div className="locked-note"><CircleAlert size={18} /> 已退卡/失效，仅为终态演示；不代表真实退款，且不可兑入、转赠或再次退卡。</div>}
 
       {confirmAction && (
         <section className="confirm-panel" aria-label="确认操作">

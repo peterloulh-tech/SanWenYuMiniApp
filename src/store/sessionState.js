@@ -4,8 +4,10 @@ import {
   demoOrders,
   demoTransactions,
 } from '../data/mockData'
+import { GIFT_CARD_RETURN_POLICY } from '../domain/giftCard'
 
 export const DEMO_SESSION_STORAGE_KEY = 'enterprise-miniapp-gift-card:demo-session'
+export const DEMO_SESSION_SCHEMA_VERSION = 1
 
 function clone(value) {
   return JSON.parse(JSON.stringify(value))
@@ -13,6 +15,7 @@ function clone(value) {
 
 export function createInitialDemoState() {
   return clone({
+    sessionSchemaVersion: DEMO_SESSION_SCHEMA_VERSION,
     dataNature: 'local_demo',
     cart: [],
     giftCards: demoGiftCards,
@@ -23,17 +26,33 @@ export function createInitialDemoState() {
 }
 
 function isDemoSession(value) {
-  return value?.dataNature === 'local_demo'
+  const hasCurrentReturnPolicy = value?.giftCards?.every((card) => card.isDemo === true
+    && (card.status !== 'return_pending'
+      || (card.returnPolicyVersion === GIFT_CARD_RETURN_POLICY.version
+        && card.refundRate === GIFT_CARD_RETURN_POLICY.refundRate
+        && card.deductionRate === GIFT_CARD_RETURN_POLICY.deductionRate)))
+    && value.giftCards.some((card) => card.status === 'returned')
+  const hasDemoOrders = value?.orders?.every((order) => order.isDemo === true
+    && order.logistics?.isDemo === true
+    && Array.isArray(order.logistics.events)
+    && order.logistics.events.every((event) => event.isDemo === true))
+
+  return value?.sessionSchemaVersion === DEMO_SESSION_SCHEMA_VERSION
+    && value.dataNature === 'local_demo'
     && Array.isArray(value.cart)
+    && value.cart.every((item) => item.isDemo === true)
     && Array.isArray(value.giftCards)
+    && hasCurrentReturnPolicy
     && Number.isFinite(value.balance)
     && Array.isArray(value.orders)
+    && hasDemoOrders
     && Array.isArray(value.transactions)
+    && value.transactions.every((transaction) => transaction.isDemo === true)
 }
 
-export function loadDemoSession() {
+export function loadDemoSession(storage = sessionStorage) {
   try {
-    const stored = sessionStorage.getItem(DEMO_SESSION_STORAGE_KEY)
+    const stored = storage.getItem(DEMO_SESSION_STORAGE_KEY)
     if (!stored) return createInitialDemoState()
     const parsed = JSON.parse(stored)
     return isDemoSession(parsed) ? parsed : createInitialDemoState()
@@ -42,6 +61,15 @@ export function loadDemoSession() {
   }
 }
 
-export function saveDemoSession(state) {
-  sessionStorage.setItem(DEMO_SESSION_STORAGE_KEY, JSON.stringify(state))
+export function saveDemoSession(state, storage = sessionStorage) {
+  try {
+    storage.setItem(DEMO_SESSION_STORAGE_KEY, JSON.stringify({
+      ...state,
+      sessionSchemaVersion: DEMO_SESSION_SCHEMA_VERSION,
+      dataNature: 'local_demo',
+    }))
+    return true
+  } catch {
+    return false
+  }
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  DEMO_SESSION_STORAGE_KEY,
   createInitialDemoState,
   loadDemoSession,
   saveDemoSession,
@@ -9,10 +10,16 @@ describe('本地演示会话状态', () => {
   it('初始状态包含商城、礼品卡、订单和模拟物流数据', () => {
     const state = createInitialDemoState()
 
+    expect(state.sessionSchemaVersion).toBe(1)
     expect(state.dataNature).toBe('local_demo')
     expect(state.cart).toEqual([])
     expect(state.balance).toBe(520)
     expect(state.giftCards.every((card) => card.isDemo)).toBe(true)
+    expect(state.giftCards).toContainEqual(expect.objectContaining({
+      id: 'GC-DEMO-RETURNED',
+      status: 'returned',
+      isDemo: true,
+    }))
     expect(state.orders.every((order) => order.isDemo)).toBe(true)
     expect(state.orders[0].logistics).toMatchObject({
       isDemo: true,
@@ -36,12 +43,42 @@ describe('本地演示会话状态', () => {
   })
 
   it('会话缓存损坏时回退到全新的本地 Mock 状态', () => {
-    sessionStorage.setItem('enterprise-miniapp-gift-card:demo-session', '{broken')
+    sessionStorage.setItem(DEMO_SESSION_STORAGE_KEY, '{broken')
 
     expect(loadDemoSession()).toMatchObject({
       dataNature: 'local_demo',
       cart: [],
       balance: 520,
     })
+  })
+
+  it('旧版本或退卡口径过期的会话不得恢复', () => {
+    const staleState = createInitialDemoState()
+    delete staleState.sessionSchemaVersion
+    staleState.balance = 111
+    staleState.giftCards = staleState.giftCards.map((card) => (card.status === 'return_pending' ? {
+      ...card,
+      estimatedRefund: 270,
+      returnPolicyVersion: 'legacy-10pct',
+    } : card))
+    sessionStorage.setItem(DEMO_SESSION_STORAGE_KEY, JSON.stringify(staleState))
+
+    const restored = loadDemoSession()
+    const pendingReturn = restored.giftCards.find((card) => card.status === 'return_pending')
+    expect(restored.balance).toBe(520)
+    expect(pendingReturn).toMatchObject({
+      estimatedRefund: 291,
+      returnPolicyVersion: 'demo-2026-08-3pct',
+    })
+  })
+
+  it('浏览器拒绝写入时保留内存演示而不抛错', () => {
+    const unavailableStorage = {
+      setItem() {
+        throw new Error('storage unavailable')
+      },
+    }
+
+    expect(saveDemoSession(createInitialDemoState(), unavailableStorage)).toBe(false)
   })
 })

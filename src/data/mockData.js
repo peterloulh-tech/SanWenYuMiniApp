@@ -1,3 +1,5 @@
+import { GIFT_CARD_RETURN_POLICY } from '../domain/giftCard'
+
 export const products = [
   {
     id: 'salmon-portion',
@@ -59,24 +61,49 @@ export const demoGiftCards = [
     associatedAccount: null,
     estimatedRefund: 291,
     deductionAmount: 9,
-    refundRate: 0.97,
-    deductionRate: 0.03,
-    returnPolicyVersion: 'demo-2026-08-3pct',
+    refundRate: GIFT_CARD_RETURN_POLICY.refundRate,
+    deductionRate: GIFT_CARD_RETURN_POLICY.deductionRate,
+    returnPolicyVersion: GIFT_CARD_RETURN_POLICY.version,
     reviewRequired: true,
+    isDemo: true,
+  },
+  {
+    id: 'GC-DEMO-RETURNED',
+    amount: 200,
+    status: 'returned',
+    anonymous: true,
+    transferCount: 1,
+    associatedAccount: null,
+    invalidReason: '已完成退卡终态演示',
+    returnedAt: '2026-08-10（演示）',
     isDemo: true,
   },
 ]
 
 export function createDemoLogistics(orderId, status = '运输中（演示）') {
+  const eventDetails = status === '待发货（演示）'
+    ? [{ label: '订单已创建，等待模拟发货', time: '刚刚（演示）' }]
+    : status === '已送达（演示）'
+      ? [
+          { label: '商品已出库（演示）', time: '2026-08-12 09:30（演示）' },
+          { label: '冷链运输中（演示）', time: '2026-08-12 14:20（演示）' },
+          { label: '已模拟送达', time: '2026-08-13 10:05（演示）' },
+        ]
+      : [
+          { label: '商品已出库（演示）', time: '2026-08-18 09:30（演示）' },
+          { label: '冷链运输中（演示）', time: '2026-08-18 14:20（演示）' },
+        ]
+
   return {
     isDemo: true,
     carrier: '模拟冷链配送',
     trackingNumber: `DEMO-COLD-${orderId}`,
     status,
-    events: [
-      { id: `${orderId}-L1`, label: '商品已出库（演示）', time: '2026-08-18 09:30（演示）', isDemo: true },
-      { id: `${orderId}-L2`, label: '冷链运输中（演示）', time: '2026-08-18 14:20（演示）', isDemo: true },
-    ],
+    events: eventDetails.map((event, index) => ({
+      id: `${orderId}-L${index + 1}`,
+      ...event,
+      isDemo: true,
+    })),
   }
 }
 
