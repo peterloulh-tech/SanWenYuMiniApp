@@ -1,30 +1,31 @@
-import { createContext, useContext, useMemo, useRef, useState } from 'react'
-import { createGiftCard, redeemCard, requestCardReturn, transferCard } from '../domain/giftCard'
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { createDemoLogistics } from '../data/mockData'
+import { createGiftCardsFromPlan, redeemCard, requestCardReturn, transferCard } from '../domain/giftCard'
 import { splitPayment } from '../domain/payment'
-
-const initialGiftCards = [
-  { id: 'GC-DEMO-1000', amount: 1000, status: 'unredeemed', anonymous: true, transferCount: 0, associatedAccount: null },
-  { id: 'GC-DEMO-0500', amount: 500, status: 'redeemed', anonymous: true, transferCount: 1, associatedAccount: '演示账户 A' },
-  { id: 'GC-DEMO-0200', amount: 200, status: 'transfer_pending', anonymous: true, transferCount: 2, associatedAccount: '等待演示领取' },
-  { id: 'GC-DEMO-0300', amount: 300, status: 'return_pending', anonymous: true, transferCount: 0, associatedAccount: null, estimatedRefund: 270 },
-]
+import { loadDemoSession, saveDemoSession } from './sessionState'
 
 const DemoContext = createContext(null)
 
 export function DemoProvider({ children }) {
-  const [cart, setCart] = useState([])
-  const [giftCards, setGiftCards] = useState(initialGiftCards)
-  const [balance, setBalance] = useState(520)
+  const [initialState] = useState(loadDemoSession)
+  const [cart, setCart] = useState(initialState.cart)
+  const [giftCards, setGiftCards] = useState(initialState.giftCards)
+  const [balance, setBalance] = useState(initialState.balance)
   const [notice, setNotice] = useState('')
-  const [orders, setOrders] = useState([
-    { id: 'DEMO-20260818', total: 158, status: '运输中（演示）', methodLabel: '全额微信（演示）', createdAt: '2026-08-18（演示）' },
-    { id: 'DEMO-20260812', total: 268, status: '已完成（演示）', methodLabel: '余额支付（演示）', createdAt: '2026-08-12（演示）' },
-  ])
-  const [transactions, setTransactions] = useState([
-    { id: 'TX-01', title: '礼品卡兑入', amount: 500, type: 'income', date: '2026-08-20（演示）' },
-    { id: 'TX-02', title: '商城订单消费', amount: 268, type: 'expense', date: '2026-08-12（演示）' },
-  ])
-  const finalizedOrderIds = useRef(new Set())
+  const [orders, setOrders] = useState(initialState.orders)
+  const [transactions, setTransactions] = useState(initialState.transactions)
+  const finalizedOrderIds = useRef(new Set(initialState.orders.map((order) => order.id)))
+
+  useEffect(() => {
+    saveDemoSession({
+      dataNature: 'local_demo',
+      cart,
+      giftCards,
+      balance,
+      orders,
+      transactions,
+    })
+  }, [balance, cart, giftCards, orders, transactions])
 
   const addToCart = (product, quantity = 1) => {
     setCart((current) => {
@@ -45,8 +46,12 @@ export function DemoProvider({ children }) {
   const clearCart = () => setCart([])
 
   const purchaseGiftCardPlan = (plan) => {
-    const purchased = plan.cards.map((amount, index) => ({
-      ...createGiftCard({ amount, paymentMethod: 'cash' }),
+    const purchased = createGiftCardsFromPlan({
+      total: plan.total,
+      cards: plan.cards,
+      paymentMethod: 'cash',
+    }).map((card, index) => ({
+      ...card,
       id: `GC-NEW-${giftCards.length + index + 1}`,
     }))
     setGiftCards((current) => [...purchased, ...current])
@@ -64,6 +69,7 @@ export function DemoProvider({ children }) {
       amount: redeemed.balanceDelta,
       type: 'income',
       date: '刚刚（演示）',
+      isDemo: true,
     }, ...current])
     setNotice(`已一次性全额兑入 ¥${redeemed.balanceDelta} 演示余额，不可逆`)
   }
@@ -83,8 +89,10 @@ export function DemoProvider({ children }) {
   }
 
   const returnGiftCard = (cardId) => {
-    setGiftCards((current) => current.map((item) => (item.id === cardId ? requestCardReturn(item) : item)))
-    setNotice('退卡申请已提交人工审核（演示），最终退款低于面值')
+    const card = giftCards.find((item) => item.id === cardId)
+    const returnRequest = requestCardReturn(card)
+    setGiftCards((current) => current.map((item) => (item.id === cardId ? returnRequest : item)))
+    setNotice(`退卡资格审核已提交（演示），按统一 3% 折损预计退款 ¥${returnRequest.estimatedRefund}`)
   }
 
   const completeDemoOrder = ({ method, useBalance }) => {
@@ -105,6 +113,8 @@ export function DemoProvider({ children }) {
       payment,
       createdAt: '刚刚（演示）',
       items: cart.map((item) => ({ ...item })),
+      logistics: createDemoLogistics(`DEMO-${String(2026082201 + orders.length)}`, '待发货（演示）'),
+      isDemo: true,
     }
     return order
   }
@@ -120,6 +130,7 @@ export function DemoProvider({ children }) {
         amount: order.payment.balance,
         type: 'expense',
         date: '刚刚（演示）',
+        isDemo: true,
       }, ...current])
     }
     setOrders((current) => [order, ...current])

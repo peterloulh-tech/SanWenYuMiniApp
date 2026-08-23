@@ -37,4 +37,25 @@ describe('商品购物链路', () => {
     expect(screen.getByRole('heading', { name: '演示支付完成' })).toBeInTheDocument()
     expect(screen.getByText(/不产生真实扣款/)).toBeInTheDocument()
   })
+
+  it('同一浏览器会话重新挂载后保留购物车状态', async () => {
+    const user = userEvent.setup()
+    const firstRender = render(
+      <MemoryRouter initialEntries={['/products/salmon-portion']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    await user.click(screen.getByRole('button', { name: '加入购物车' }))
+    expect(screen.getByTestId('cart-count')).toHaveTextContent('1')
+    firstRender.unmount()
+
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    expect(screen.getByTestId('cart-count')).toHaveTextContent('1')
+  })
 })

@@ -75,7 +75,7 @@ export default function GiftCardsPage() {
         <h2>使用前，请先看清</h2>
         <div><CircleDollarSign size={20} /><p><strong>一次性全额兑入</strong><span>兑入后只成为商城余额，不能恢复为礼品卡。</span></p></div>
         <div><Send size={20} /><p><strong>转赠与兑入互斥</strong><span>转赠中不能兑入，领取后再由持卡人决定。</span></p></div>
-        <div><BadgeAlert size={20} /><p><strong>仅未兑入可退卡</strong><span>需人工审核，最终退款低于面值，均为演示。</span></p></div>
+        <div><BadgeAlert size={20} /><p><strong>仅未兑入可退卡</strong><span>当前演示统一按 3% 折损、预计退款 97%；人工只审核资格。</span></p></div>
       </section>
     </div>
   )

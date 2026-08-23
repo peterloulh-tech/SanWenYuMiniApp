@@ -53,7 +53,7 @@ export default function AccountPage() {
         <div className="account-section-title"><h2>退卡进度</h2><span>人工审核演示</span></div>
         {returnCards.length ? returnCards.map((card) => (
           <div className="return-row" key={card.id}>
-            <div><strong>{card.id}</strong><span>面值 ¥{card.amount} · 预计低于面值退款</span></div>
+            <div><strong>{card.id}</strong><span>面值 ¥{card.amount} · 按统一 3% 折损预计退款 ¥{card.estimatedRefund}</span></div>
             <b>审核中（演示）</b>
           </div>
         )) : <p className="account-empty">暂无演示退卡申请</p>}

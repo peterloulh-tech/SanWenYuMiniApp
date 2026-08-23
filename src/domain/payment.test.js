@@ -19,4 +19,12 @@ describe('商品演示支付拆分', () => {
   it('余额不足时不能选择仅余额支付', () => {
     expect(() => splitPayment(300, 200, 'balance')).toThrow('演示余额不足')
   })
+
+  it('按分精确拆分小数金额', () => {
+    expect(splitPayment(268.88, 68.01, 'wechat')).toEqual({ balance: 68.01, external: 200.87 })
+  })
+
+  it('商品收银台不接受礼品卡作为支付方式', () => {
+    expect(() => splitPayment(300, 200, 'gift_card')).toThrow('不支持的演示支付方式')
+  })
 })

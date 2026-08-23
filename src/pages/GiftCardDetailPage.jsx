@@ -47,7 +47,7 @@ export default function GiftCardDetailPage() {
         <section className="card-actions">
           <button type="button" onClick={() => setConfirmAction('redeem')}><WalletCards size={20} /><span><strong>一次性全额兑入</strong><small>兑入 ¥{card.amount} 演示余额，不可逆</small></span></button>
           <button type="button" onClick={() => setConfirmAction('transfer')}><Send size={20} /><span><strong>转赠此卡</strong><small>转赠后暂时不能兑入</small></span></button>
-          <button type="button" onClick={() => setConfirmAction('return')}><RotateCcw size={20} /><span><strong>申请退卡</strong><small>人工审核，退款低于面值</small></span></button>
+          <button type="button" onClick={() => setConfirmAction('return')}><RotateCcw size={20} /><span><strong>申请退卡</strong><small>统一按 3% 折损，人工只审核资格</small></span></button>
         </section>
       )}
 
@@ -61,12 +61,12 @@ export default function GiftCardDetailPage() {
       )}
 
       {card.status === 'redeemed' && <div className="locked-note"><CircleAlert size={18} /> 已全额兑入商城余额，礼品卡已失效且不可恢复、转赠或退卡。</div>}
-      {card.status === 'return_pending' && <div className="locked-note"><CircleAlert size={18} /> 人工退卡审核中（演示），最终退款金额低于 ¥{card.amount} 面值。</div>}
+      {card.status === 'return_pending' && <div className="locked-note"><CircleAlert size={18} /> 退卡资格审核中（演示），当前统一按 3% 折损，预计退款 ¥{card.estimatedRefund}。</div>}
 
       {confirmAction && (
         <section className="confirm-panel" aria-label="确认操作">
           <h2>{confirmAction === 'redeem' ? '确认全额兑入？' : confirmAction === 'transfer' ? '确认转赠？' : '确认申请退卡？'}</h2>
-          <p>{confirmAction === 'redeem' ? '此操作不可逆；兑入后只能成为商城余额，不能恢复为礼品卡。' : confirmAction === 'transfer' ? '进入转赠中状态后不能同时兑入；领取后由新持卡人决定。' : '仅提交人工审核演示；退款低于面值，最终金额以审核结果为准。'}</p>
+          <p>{confirmAction === 'redeem' ? '此操作不可逆；兑入后只能成为商城余额，不能恢复为礼品卡。' : confirmAction === 'transfer' ? '进入转赠中状态后不能同时兑入；领取后由新持卡人决定。' : '当前演示按统一 3% 折损、预计退款 97%；人工只审核退卡资格，不能改变单笔参数。'}</p>
           <div>
             <button type="button" onClick={() => setConfirmAction(null)}>暂不操作</button>
             <button className="button button--primary" type="button" onClick={runAction}>确认演示操作</button>
