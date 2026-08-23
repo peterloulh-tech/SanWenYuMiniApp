@@ -25,11 +25,16 @@ export function createGiftCardsFromPlan({ total, cards, paymentMethod }) {
   if (!Array.isArray(cards) || cards.length === 0) throw new Error('礼品卡套餐至少包含一张卡')
   const totalCents = requireCentAmount(total, '礼品卡套餐总额')
   if (totalCents <= 0) throw new Error('礼品卡套餐总额必须大于 0 元')
-  if (totalCents === 168800 && (cards.length !== 2 || !cards.includes(1000) || !cards.includes(688))) {
+  const createdCards = cards.map((amount) => createGiftCard({ amount, paymentMethod }))
+  const cardAmountsCents = createdCards.map((card) => requireCentAmount(card.amount, '礼品卡面值'))
+  const sortedCardAmountsCents = [...cardAmountsCents].sort((left, right) => left - right)
+  if (totalCents === 168800
+    && (sortedCardAmountsCents.length !== 2
+      || sortedCardAmountsCents[0] !== 68800
+      || sortedCardAmountsCents[1] !== 100000)) {
     throw new Error('1688 元组合必须拆分为 1000 元卡和 688 元卡')
   }
-  const createdCards = cards.map((amount) => createGiftCard({ amount, paymentMethod }))
-  const cardTotalCents = createdCards.reduce((sum, card) => sum + requireCentAmount(card.amount, '礼品卡面值'), 0)
+  const cardTotalCents = cardAmountsCents.reduce((sum, amount) => sum + amount, 0)
   if (cardTotalCents !== totalCents) throw new Error('礼品卡套餐总额与单卡面值不一致')
   return createdCards
 }

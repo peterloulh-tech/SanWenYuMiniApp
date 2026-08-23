@@ -24,6 +24,11 @@ describe('礼品卡核心规则', () => {
 
     expect(cards).toHaveLength(2)
     expect(cards.map((card) => card.amount)).toEqual([1000, 688])
+    expect(createGiftCardsFromPlan({
+      total: 1688,
+      cards: [999.9999999999999, 688],
+      paymentMethod: 'cash',
+    }).map((card) => card.amount)).toEqual([1000, 688])
     expect(() => createGiftCardsFromPlan({
       total: 1688,
       cards: [844, 844],

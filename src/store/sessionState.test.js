@@ -72,6 +72,26 @@ describe('本地演示会话状态', () => {
     })
   })
 
+  it('当前策略元数据下的错误退款派生金额不得恢复', () => {
+    const inconsistentState = createInitialDemoState()
+    inconsistentState.balance = 111
+    inconsistentState.giftCards = inconsistentState.giftCards.map((card) => (card.status === 'return_pending' ? {
+      ...card,
+      estimatedRefund: 270,
+      deductionAmount: 30,
+    } : card))
+    sessionStorage.setItem(DEMO_SESSION_STORAGE_KEY, JSON.stringify(inconsistentState))
+
+    const restored = loadDemoSession()
+    const pendingReturn = restored.giftCards.find((card) => card.status === 'return_pending')
+    expect(restored.balance).toBe(520)
+    expect(pendingReturn).toMatchObject({
+      amount: 300,
+      estimatedRefund: 291,
+      deductionAmount: 9,
+    })
+  })
+
   it('浏览器拒绝写入时保留内存演示而不抛错', () => {
     const unavailableStorage = {
       setItem() {

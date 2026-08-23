@@ -5,6 +5,7 @@ import {
   demoTransactions,
 } from '../data/mockData'
 import { GIFT_CARD_RETURN_POLICY } from '../domain/giftCard'
+import { requireCentAmount } from '../domain/money'
 
 export const DEMO_SESSION_STORAGE_KEY = 'enterprise-miniapp-gift-card:demo-session'
 export const DEMO_SESSION_SCHEMA_VERSION = 1
@@ -25,12 +26,23 @@ export function createInitialDemoState() {
   })
 }
 
+function hasValidGiftCardPolicy(card) {
+  if (card.isDemo !== true) return false
+  if (card.status !== 'return_pending') return true
+  const amountCents = requireCentAmount(card.amount, '礼品卡面值')
+  const estimatedRefundCents = requireCentAmount(card.estimatedRefund, '预计退款')
+  const deductionAmountCents = requireCentAmount(card.deductionAmount, '退卡折损')
+  const expectedRefundCents = Math.round(amountCents * GIFT_CARD_RETURN_POLICY.refundRate)
+
+  return card.returnPolicyVersion === GIFT_CARD_RETURN_POLICY.version
+    && card.refundRate === GIFT_CARD_RETURN_POLICY.refundRate
+    && card.deductionRate === GIFT_CARD_RETURN_POLICY.deductionRate
+    && estimatedRefundCents === expectedRefundCents
+    && deductionAmountCents === amountCents - expectedRefundCents
+}
+
 function isDemoSession(value) {
-  const hasCurrentReturnPolicy = value?.giftCards?.every((card) => card.isDemo === true
-    && (card.status !== 'return_pending'
-      || (card.returnPolicyVersion === GIFT_CARD_RETURN_POLICY.version
-        && card.refundRate === GIFT_CARD_RETURN_POLICY.refundRate
-        && card.deductionRate === GIFT_CARD_RETURN_POLICY.deductionRate)))
+  const hasCurrentReturnPolicy = value?.giftCards?.every(hasValidGiftCardPolicy)
     && value.giftCards.some((card) => card.status === 'returned')
   const hasDemoOrders = value?.orders?.every((order) => order.isDemo === true
     && order.logistics?.isDemo === true
