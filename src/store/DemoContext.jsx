@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { createDemoLogistics } from '../data/mockData'
-import { createGiftCardsFromPlan, redeemCard, requestCardReturn, transferCard } from '../domain/giftCard'
+import { createGiftCard, redeemCard, requestCardReturn, transferCard } from '../domain/giftCard'
 import { splitPayment } from '../domain/payment'
 import { loadDemoSession, saveDemoSession } from './sessionState'
 
@@ -45,17 +45,16 @@ export function DemoProvider({ children }) {
 
   const clearCart = () => setCart([])
 
-  const purchaseGiftCardPlan = (plan) => {
-    const purchased = createGiftCardsFromPlan({
-      total: plan.total,
-      cards: plan.cards,
-      paymentMethod: 'cash',
-    }).map((card, index) => ({
-      ...card,
-      id: `GC-NEW-${giftCards.length + index + 1}`,
-    }))
-    setGiftCards((current) => [...purchased, ...current])
-    setNotice(`${plan.label}已完成演示现金购买，共 ${purchased.length} 张卡`)
+  const purchaseGiftCard = (amount, label = '自定义礼品卡') => {
+    const purchased = {
+      ...createGiftCard({
+        amount,
+        paymentMethod: 'cash',
+      }),
+      id: `GC-NEW-${giftCards.length + 1}`,
+    }
+    setGiftCards((current) => [purchased, ...current])
+    setNotice(`${label}已完成演示现金购买，面值 ¥${purchased.amount}`)
   }
 
   const redeemGiftCard = (cardId) => {
@@ -92,7 +91,7 @@ export function DemoProvider({ children }) {
     const card = giftCards.find((item) => item.id === cardId)
     const returnRequest = requestCardReturn(card)
     setGiftCards((current) => current.map((item) => (item.id === cardId ? returnRequest : item)))
-    setNotice(`退卡资格审核已提交（演示），按统一 3% 折损预计退款 ¥${returnRequest.estimatedRefund}`)
+    setNotice(`退卡资格审核已提交（演示），按卡面值 90% 预计退款 ¥${returnRequest.estimatedRefund}`)
   }
 
   const completeDemoOrder = ({ method, useBalance }) => {
@@ -149,7 +148,7 @@ export function DemoProvider({ children }) {
     addToCart,
     updateQuantity,
     clearCart,
-    purchaseGiftCardPlan,
+    purchaseGiftCard,
     redeemGiftCard,
     transferGiftCard,
     claimGiftCard,

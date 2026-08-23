@@ -43,7 +43,7 @@ export default function CartPage() {
           </div>
           <section className="cart-summary">
             <div><span>商品合计</span><strong data-testid="order-total">¥{cartTotal}</strong></div>
-            <div><span>演示运费</span><strong>¥0</strong></div>
+            <div><span>配送说明</span><strong>免运费（演示）</strong></div>
             <p>最终价格、优惠与库存均以演示状态为准。</p>
             <Link className="button button--primary button--wide" to="/checkout">确认订单 · ¥{cartTotal}</Link>
           </section>

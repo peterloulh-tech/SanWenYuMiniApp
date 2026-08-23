@@ -55,7 +55,7 @@ export default function HomePage() {
         <div className="gift-symbol"><Gift size={26} /></div>
         <div>
           <h2>一张卡，也是一份选择</h2>
-          <p>不记名 · 单张最高 ¥1000 · 仅现金单独购买</p>
+          <p>不记名 · 固定档位或自定义整数金额 · 仅现金单独购买</p>
         </div>
         <Link aria-label="进入礼品卡中心" to="/gift-cards"><ArrowRight size={20} /></Link>
       </section>

@@ -8,7 +8,7 @@ import { GIFT_CARD_RETURN_POLICY } from '../domain/giftCard'
 import { requireCentAmount } from '../domain/money'
 
 export const DEMO_SESSION_STORAGE_KEY = 'enterprise-miniapp-gift-card:demo-session'
-export const DEMO_SESSION_SCHEMA_VERSION = 1
+export const DEMO_SESSION_SCHEMA_VERSION = 2
 
 function clone(value) {
   return JSON.parse(JSON.stringify(value))

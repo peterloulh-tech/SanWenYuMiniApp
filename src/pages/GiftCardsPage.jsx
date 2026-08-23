@@ -1,6 +1,8 @@
 import { ArrowRight, BadgeAlert, CircleDollarSign, Gift, Send } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { giftCardPlans } from '../data/mockData'
+import { giftCardOptions } from '../data/mockData'
+import { MAX_SAFE_GIFT_CARD_AMOUNT } from '../domain/giftCard'
 import { useDemo } from '../store/DemoContext'
 
 const statusText = {
@@ -12,7 +14,24 @@ const statusText = {
 }
 
 export default function GiftCardsPage() {
-  const { giftCards, notice, purchaseGiftCardPlan } = useDemo()
+  const { giftCards, notice, purchaseGiftCard } = useDemo()
+  const [customAmount, setCustomAmount] = useState('')
+  const [customError, setCustomError] = useState('')
+
+  const purchaseCustomGiftCard = () => {
+    const amount = Number(customAmount)
+    if (!Number.isInteger(amount) || amount <= 0) {
+      setCustomError('请输入大于 0 的整数金额')
+      return
+    }
+    if (!Number.isSafeInteger(amount) || amount > MAX_SAFE_GIFT_CARD_AMOUNT) {
+      setCustomError('金额超出演示安全范围')
+      return
+    }
+    purchaseGiftCard(amount)
+    setCustomAmount('')
+    setCustomError('')
+  }
 
   return (
     <div className="page gift-cards-page">
@@ -20,7 +39,7 @@ export default function GiftCardsPage() {
         <div>
           <span className="demo-pill">礼品卡与金额为演示数据</span>
           <h1>把一顿好味道，留给对方选择。</h1>
-          <p>不记名礼品卡 · 单张最高 ¥1000 · 只能现金单独购买</p>
+          <p>不记名礼品卡 · 固定档位或自定义整数金额 · 只能现金单独购买</p>
         </div>
         <Gift size={52} strokeWidth={1.2} aria-hidden="true" />
       </header>
@@ -35,16 +54,36 @@ export default function GiftCardsPage() {
           </div>
         </div>
         <div className="plan-grid">
-          {giftCardPlans.map((plan) => (
-            <article className={plan.total === 1688 ? 'gift-plan gift-plan--featured' : 'gift-plan'} key={plan.id}>
+          {giftCardOptions.map((option) => (
+            <article className="gift-plan" key={option.id}>
               <div>
-                <small>{plan.label}</small>
-                <strong>¥{plan.total}</strong>
-                <p>{plan.cards.length > 1 ? `${plan.cards.map((amount) => `¥${amount}`).join(' + ')} 多张组合` : '单张礼品卡'}</p>
+                <small>{option.label}</small>
+                <strong>¥{option.amount}</strong>
+                <p>单张不记名礼品卡</p>
               </div>
-              <button type="button" onClick={() => purchaseGiftCardPlan(plan)}>演示现金购买</button>
+              <button type="button" onClick={() => purchaseGiftCard(option.amount, option.label)}>演示现金购买</button>
             </article>
           ))}
+          <article className="gift-plan gift-plan--custom">
+            <div>
+              <small>自定义礼品卡</small>
+              <strong>自定义整数</strong>
+              <p>请输入大于 0 的整数金额</p>
+            </div>
+            <label htmlFor="custom-gift-card-amount">自定义金额（元）</label>
+            <input
+              id="custom-gift-card-amount"
+              inputMode="numeric"
+              max={MAX_SAFE_GIFT_CARD_AMOUNT}
+              min="1"
+              step="1"
+              type="number"
+              value={customAmount}
+              onChange={(event) => setCustomAmount(event.target.value)}
+            />
+            {customError && <p className="field-error" role="alert">{customError}</p>}
+            <button type="button" onClick={purchaseCustomGiftCard}>演示现金购买自定义卡</button>
+          </article>
         </div>
       </section>
 
@@ -76,7 +115,7 @@ export default function GiftCardsPage() {
         <h2>使用前，请先看清</h2>
         <div><CircleDollarSign size={20} /><p><strong>一次性全额兑入</strong><span>兑入后只成为商城余额，不能恢复为礼品卡。</span></p></div>
         <div><Send size={20} /><p><strong>转赠与兑入互斥</strong><span>转赠中不能兑入，领取后再由持卡人决定。</span></p></div>
-        <div><BadgeAlert size={20} /><p><strong>仅未兑入可退卡</strong><span>当前演示统一按 3% 折损、预计退款 97%；人工只审核资格。</span></p></div>
+        <div><BadgeAlert size={20} /><p><strong>仅未兑入可退卡</strong><span>当前演示统一按卡面值 90% 预计退款；人工只审核资格。</span></p></div>
       </section>
     </div>
   )

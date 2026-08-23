@@ -50,7 +50,7 @@ export default function CheckoutPage() {
       </section>
       <section className="order-breakdown">
         <div><span>商品金额</span><strong>¥{cartTotal}</strong></div>
-        <div><span>演示运费</span><strong>¥0</strong></div>
+        <div><span>配送说明</span><strong>免运费（演示）</strong></div>
         <div className="order-total"><span>演示订单合计</span><strong data-testid="order-total">¥{cartTotal}</strong></div>
       </section>
       <section className="payment-panel">

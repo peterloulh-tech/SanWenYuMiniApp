@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import App from './App'
@@ -25,5 +26,34 @@ describe('应用框架', () => {
     expect(screen.getAllByText('已退卡/失效')).toHaveLength(2)
     expect(screen.getByText(/仅为终态演示/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /兑入|转赠|退卡/ })).not.toBeInTheDocument()
+  })
+
+  it('固定大额档位与自定义正整数都只生成一张礼品卡', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter initialEntries={['/gift-cards']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    const fixedOption = screen.getByText('¥5000').closest('article')
+    await user.click(within(fixedOption).getByRole('button', { name: '演示现金购买' }))
+    expect(screen.getByRole('status')).toHaveTextContent('面值 ¥5000')
+
+    const customInput = screen.getByLabelText('自定义金额（元）')
+    await user.type(customInput, '12.5')
+    await user.click(screen.getByRole('button', { name: '演示现金购买自定义卡' }))
+    expect(screen.getByRole('alert')).toHaveTextContent('请输入大于 0 的整数金额')
+
+    await user.clear(customInput)
+    await user.type(customInput, '9999999999999999')
+    await user.click(screen.getByRole('button', { name: '演示现金购买自定义卡' }))
+    expect(screen.getByRole('alert')).toHaveTextContent('金额超出演示安全范围')
+
+    await user.clear(customInput)
+    await user.type(customInput, '1234')
+    await user.click(screen.getByRole('button', { name: '演示现金购买自定义卡' }))
+    expect(screen.getByRole('status')).toHaveTextContent('面值 ¥1234')
+    expect(screen.getAllByText('¥1234')).toHaveLength(1)
   })
 })

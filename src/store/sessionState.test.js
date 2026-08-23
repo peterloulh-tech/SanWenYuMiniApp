@@ -10,7 +10,7 @@ describe('本地演示会话状态', () => {
   it('初始状态包含商城、礼品卡、订单和模拟物流数据', () => {
     const state = createInitialDemoState()
 
-    expect(state.sessionSchemaVersion).toBe(1)
+    expect(state.sessionSchemaVersion).toBe(2)
     expect(state.dataNature).toBe('local_demo')
     expect(state.cart).toEqual([])
     expect(state.balance).toBe(520)
@@ -58,8 +58,8 @@ describe('本地演示会话状态', () => {
     staleState.balance = 111
     staleState.giftCards = staleState.giftCards.map((card) => (card.status === 'return_pending' ? {
       ...card,
-      estimatedRefund: 270,
-      returnPolicyVersion: 'legacy-10pct',
+      estimatedRefund: 291,
+      returnPolicyVersion: 'obsolete-policy',
     } : card))
     sessionStorage.setItem(DEMO_SESSION_STORAGE_KEY, JSON.stringify(staleState))
 
@@ -67,8 +67,8 @@ describe('本地演示会话状态', () => {
     const pendingReturn = restored.giftCards.find((card) => card.status === 'return_pending')
     expect(restored.balance).toBe(520)
     expect(pendingReturn).toMatchObject({
-      estimatedRefund: 291,
-      returnPolicyVersion: 'demo-2026-08-3pct',
+      estimatedRefund: 270,
+      returnPolicyVersion: 'demo-2026-08-90pct',
     })
   })
 
@@ -77,8 +77,8 @@ describe('本地演示会话状态', () => {
     inconsistentState.balance = 111
     inconsistentState.giftCards = inconsistentState.giftCards.map((card) => (card.status === 'return_pending' ? {
       ...card,
-      estimatedRefund: 270,
-      deductionAmount: 30,
+      estimatedRefund: 291,
+      deductionAmount: 9,
     } : card))
     sessionStorage.setItem(DEMO_SESSION_STORAGE_KEY, JSON.stringify(inconsistentState))
 
@@ -87,8 +87,8 @@ describe('本地演示会话状态', () => {
     expect(restored.balance).toBe(520)
     expect(pendingReturn).toMatchObject({
       amount: 300,
-      estimatedRefund: 291,
-      deductionAmount: 9,
+      estimatedRefund: 270,
+      deductionAmount: 30,
     })
   })
 

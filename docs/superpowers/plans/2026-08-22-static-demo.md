@@ -14,7 +14,7 @@
 
 **文件：** `AGENTS.md`、`README.md`、`docs/*`、`.gitignore`
 
-- 初始化本地 Git 仓库并归档需求文档。
+- 初始化本地 Git 仓库并建立需求文档。
 - 创建 Dashi 项目和任务拆分。
 - 把文件夹加入 Codex，并创建独立开发任务。
 
@@ -46,7 +46,7 @@ expect(screen.getByTestId('order-total')).toHaveTextContent('¥')
 
 **文件：** `src/pages/GiftCardsPage.jsx`、`src/pages/GiftCardDetailPage.jsx`、`src/domain/giftCard.js`、`src/domain/giftCard.test.js`
 
-以纯函数测试锁定规则：单张不超过 1000 元、兑入必须全额、已兑入不可再转赠或退卡、未兑入才可申请退卡。
+以纯函数测试锁定规则：固定档位和自定义正整数金额、兑入必须全额、已兑入不可再转赠或退卡、未兑入才可按面值 90% 申请退卡。
 
 ```js
 expect(redeemCard({ status: 'unredeemed', amount: 1000 }).balanceDelta).toBe(1000)
@@ -75,4 +75,3 @@ expect(splitPayment(300, 200, 'wechat')).toEqual({ balance: 200, external: 100 }
 - 运行 `npm test -- --run` 和 `npm run build`。
 - 用本地浏览器走通商品购买与礼品卡兑入两条主链路。
 - 把 Dashi 任务移至 `in_review`，同步当前状态与页面文档，不推送远程。
-

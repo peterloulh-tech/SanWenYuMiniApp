@@ -41,11 +41,13 @@ export const demoAccount = {
   isDemo: true,
 }
 
-export const giftCardPlans = [
-  { id: 'card-200', label: '心意卡', total: 200, cards: [200], isDemo: true },
-  { id: 'card-500', label: '分享卡', total: 500, cards: [500], isDemo: true },
-  { id: 'card-1000', label: '臻享卡', total: 1000, cards: [1000], isDemo: true },
-  { id: 'card-1688', label: '丰礼组合', total: 1688, cards: [1000, 688], isDemo: true },
+export const giftCardOptions = [
+  { id: 'card-200', label: '心意卡', amount: 200, isDemo: true },
+  { id: 'card-500', label: '分享卡', amount: 500, isDemo: true },
+  { id: 'card-1000', label: '臻享卡', amount: 1000, isDemo: true },
+  { id: 'card-2000', label: '丰礼卡', amount: 2000, isDemo: true },
+  { id: 'card-3000', label: '盛礼卡', amount: 3000, isDemo: true },
+  { id: 'card-5000', label: '尊享卡', amount: 5000, isDemo: true },
 ]
 
 export const demoGiftCards = [
@@ -59,8 +61,8 @@ export const demoGiftCards = [
     anonymous: true,
     transferCount: 0,
     associatedAccount: null,
-    estimatedRefund: 291,
-    deductionAmount: 9,
+    estimatedRefund: 270,
+    deductionAmount: 30,
     refundRate: GIFT_CARD_RETURN_POLICY.refundRate,
     deductionRate: GIFT_CARD_RETURN_POLICY.deductionRate,
     returnPolicyVersion: GIFT_CARD_RETURN_POLICY.version,

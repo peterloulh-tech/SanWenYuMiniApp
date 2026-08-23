@@ -21,6 +21,9 @@ describe('商品演示支付拆分', () => {
   })
 
   it('按分精确拆分小数金额', () => {
+    expect(splitPayment(0.01, 0, 'wechat')).toEqual({ balance: 0, external: 0.01 })
+    expect(() => splitPayment(0, 0, 'wechat')).toThrow('演示订单金额必须大于 0')
+    expect(() => splitPayment(1e-10, 0, 'wechat')).toThrow('演示订单金额不得低于 0.01 元')
     expect(splitPayment(268.88, 68.01, 'wechat')).toEqual({ balance: 68.01, external: 200.87 })
     expect(() => splitPayment(0.001, 0, 'wechat')).toThrow('演示订单金额最多精确到分')
     expect(() => splitPayment(268, 0.001, 'wechat')).toThrow('演示余额最多精确到分')

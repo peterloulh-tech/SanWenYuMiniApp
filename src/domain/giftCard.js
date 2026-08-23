@@ -1,15 +1,19 @@
 import { fromCents, requireCentAmount } from './money'
 
 export const GIFT_CARD_RETURN_POLICY = Object.freeze({
-  version: 'demo-2026-08-3pct',
-  refundRate: 0.97,
-  deductionRate: 0.03,
+  version: 'demo-2026-08-90pct',
+  refundRate: 0.9,
+  deductionRate: 0.1,
 })
 
+export const MAX_SAFE_GIFT_CARD_AMOUNT = Math.floor(Number.MAX_SAFE_INTEGER / 100)
+
 export function createGiftCard({ amount, paymentMethod }) {
-  if (!Number.isFinite(amount) || amount <= 0) throw new Error('礼品卡面值必须大于 0 元')
+  if (!Number.isInteger(amount) || amount <= 0) throw new Error('礼品卡面值必须是正整数')
+  if (!Number.isSafeInteger(amount) || amount > MAX_SAFE_GIFT_CARD_AMOUNT) {
+    throw new Error('礼品卡面值超出演示安全金额范围')
+  }
   const amountCents = requireCentAmount(amount, '礼品卡面值')
-  if (amountCents > 100000) throw new Error('单张礼品卡最高 1000 元')
   if (paymentMethod !== 'cash') throw new Error('礼品卡只能现金单独购买')
   return {
     amount: fromCents(amountCents),
@@ -19,24 +23,6 @@ export function createGiftCard({ amount, paymentMethod }) {
     associatedAccount: null,
     isDemo: true,
   }
-}
-
-export function createGiftCardsFromPlan({ total, cards, paymentMethod }) {
-  if (!Array.isArray(cards) || cards.length === 0) throw new Error('礼品卡套餐至少包含一张卡')
-  const totalCents = requireCentAmount(total, '礼品卡套餐总额')
-  if (totalCents <= 0) throw new Error('礼品卡套餐总额必须大于 0 元')
-  const createdCards = cards.map((amount) => createGiftCard({ amount, paymentMethod }))
-  const cardAmountsCents = createdCards.map((card) => requireCentAmount(card.amount, '礼品卡面值'))
-  const sortedCardAmountsCents = [...cardAmountsCents].sort((left, right) => left - right)
-  if (totalCents === 168800
-    && (sortedCardAmountsCents.length !== 2
-      || sortedCardAmountsCents[0] !== 68800
-      || sortedCardAmountsCents[1] !== 100000)) {
-    throw new Error('1688 元组合必须拆分为 1000 元卡和 688 元卡')
-  }
-  const cardTotalCents = cardAmountsCents.reduce((sum, amount) => sum + amount, 0)
-  if (cardTotalCents !== totalCents) throw new Error('礼品卡套餐总额与单卡面值不一致')
-  return createdCards
 }
 
 export function redeemCard(card) {

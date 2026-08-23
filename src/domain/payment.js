@@ -5,6 +5,7 @@ export function splitPayment(total, availableBalance, method, useBalance = true)
   if (!Number.isFinite(availableBalance)) throw new Error('演示余额必须是有效金额')
   if (!['balance', 'wechat', 'alipay'].includes(method)) throw new Error('不支持的演示支付方式')
   const totalCents = requireCentAmount(total, '演示订单金额')
+  if (totalCents < 1) throw new Error('演示订单金额不得低于 0.01 元')
   const availableBalanceCents = Math.max(requireCentAmount(availableBalance, '演示余额'), 0)
   if (method === 'balance') {
     if (availableBalanceCents < totalCents) throw new Error('演示余额不足')
