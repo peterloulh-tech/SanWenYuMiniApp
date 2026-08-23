@@ -346,7 +346,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
 @media (min-width: 700px) {
   body { padding: 22px 0; }
   .app-shell { min-height: calc(100vh - 44px); border-radius: 26px; overflow: hidden; }
-  .topbar { top: 22px; }
   .bottom-nav { bottom: 22px; border-radius: 0 0 26px 26px; }
 }
 
