@@ -22,7 +22,8 @@
 - 用户已确认继续采用网页模拟小程序方案。
 - ENTERPRISEMI-8 至 ENTERPRISEMI-18 已建立，覆盖工程壳层、Mock 与核心规则、首页视觉、商品、结算支付、订单物流、礼品卡、账户和最终验收。
 - 本批次按完整交付标准重新验收；可复用本独立仓库中符合要求的实现，不要求删除重写，也不得引用或复制“三文鱼数字化交易平台”的业务代码。
-- ENTERPRISEMI-8 已完成工程壳层重新验收：确认 Vite + React + JavaScript + 原生 CSS、HashRouter、约 430px 移动画布、PC 居中、五栏导航、统一演示标识和未知路由兜底；修复了 PC 视口品牌栏重复下移 22px 的响应式缺陷，当前等待用户验收。
+- ENTERPRISEMI-8 已完成工程壳层重新验收：确认 Vite + React + JavaScript + 原生 CSS、HashRouter、约 430px 移动画布、PC 居中、五栏导航、统一演示标识和未知路由兜底；修复了 PC 视口品牌栏重复下移 22px 的响应式缺陷，并于 2026-08-24 经用户确认标记 `done`。
+- ENTERPRISEMI-8 只验收壳层结构与响应式行为；当前旧版 MVP 首页画面不是视觉基线。后续首页与全局风格仍以 `projectFiles/ui-reference/01-selected-home-gift-card.png` 的深海蓝、鲑鱼橙和银灰礼品卡方向为准。
 
 ## 已知实现差异
 
@@ -36,4 +37,4 @@
 
 ## 下一步唯一动作
 
-等待用户验收 ENTERPRISEMI-8；用户确认后将该任务标记为 `done`，再读取 ENTERPRISEMI-9 的最新内容和全部评论，不提前实施后续任务。
+在新会话中读取 ENTERPRISEMI-9 的最新内容和全部评论，认领后核对现有 Mock、会话状态与核心业务规则测试；不提前实施 ENTERPRISEMI-10 及后续任务。
