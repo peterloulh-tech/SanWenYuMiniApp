@@ -28,6 +28,19 @@ describe('应用框架', () => {
     expect(screen.queryByRole('button', { name: /兑入|转赠|退卡/ })).not.toBeInTheDocument()
   })
 
+  it('首页保留商品与不记名礼品卡两条核心入口', () => {
+    render(
+      <MemoryRouter>
+        <App />
+      </MemoryRouter>,
+    )
+
+    expect(screen.getByRole('link', { name: '开始选购' })).toHaveAttribute('href', '/products')
+    expect(screen.getByRole('link', { name: '进入不记名礼品卡中心' })).toHaveAttribute('href', '/gift-cards')
+    expect(screen.getByText('200、500、1000、2000、3000、5000 元')).toBeInTheDocument()
+    expect(screen.getByText('支持自定义正整数金额')).toBeInTheDocument()
+  })
+
   it('固定大额档位与自定义正整数都只生成一张礼品卡', async () => {
     const user = userEvent.setup()
     render(

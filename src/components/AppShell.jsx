@@ -1,4 +1,4 @@
-import { Gift, Home, LayoutGrid, ShoppingBag, UserRound } from 'lucide-react'
+import { FishSymbol, Gift, Home, LayoutGrid, ShieldCheck, ShoppingBag, UserRound } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { useDemo } from '../store/DemoContext'
 
@@ -18,11 +18,9 @@ export default function AppShell() {
       <div className="app-shell">
         <header className="topbar">
           <a className="brand-lockup" href="#/" aria-label="鲑礼直达首页">
-            <span className="brand-mark" aria-hidden="true">S</span>
-            <span>
-              <strong>鲑礼直达</strong>
-              <small>企业直营 · 前端静态演示</small>
-            </span>
+            <span className="brand-mark" aria-hidden="true"><FishSymbol /></span>
+            <strong>鲑礼直达</strong>
+            <span className="enterprise-badge"><ShieldCheck aria-hidden="true" />企业直营</span>
           </a>
           <span className="demo-pill">演示数据</span>
         </header>
