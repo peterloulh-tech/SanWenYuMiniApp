@@ -54,7 +54,7 @@ export function DemoProvider({ children }) {
       id: `GC-NEW-${giftCards.length + 1}`,
     }
     setGiftCards((current) => [purchased, ...current])
-    setNotice(`${label}已完成演示现金购买，面值 ¥${purchased.amount}`)
+    return { ...purchased, label }
   }
 
   const redeemGiftCard = (cardId) => {

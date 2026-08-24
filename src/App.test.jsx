@@ -25,7 +25,35 @@ describe('应用框架', () => {
 
     expect(screen.getAllByText('已退卡/失效')).toHaveLength(2)
     expect(screen.getByText(/仅为终态演示/)).toBeInTheDocument()
+    expect(screen.queryByText('转赠次数')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /兑入|转赠|退卡/ })).not.toBeInTheDocument()
+  })
+
+  it('我的礼品卡按四类用户状态筛选且不展示转赠次数', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter initialEntries={['/gift-cards']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    const ownedSection = screen.getByRole('heading', { name: '我的礼品卡' }).closest('section')
+    const ownedCards = within(ownedSection)
+
+    expect(ownedCards.getAllByRole('button').map((button) => button.textContent)).toEqual([
+      '未兑入1',
+      '已兑入1',
+      '转赠1',
+      '退卡2',
+    ])
+    expect(ownedCards.getByText('GC-DEMO-1000')).toBeInTheDocument()
+    expect(ownedCards.queryByText('GC-DEMO-0500')).not.toBeInTheDocument()
+    expect(ownedCards.queryByText(/转赠\s*\d+\s*次/)).not.toBeInTheDocument()
+
+    await user.click(ownedCards.getByRole('button', { name: '退卡 2 张' }))
+    expect(ownedCards.getByText('GC-DEMO-0300')).toBeInTheDocument()
+    expect(ownedCards.getByText('GC-DEMO-RETURNED')).toBeInTheDocument()
+    expect(ownedCards.queryByText('GC-DEMO-1000')).not.toBeInTheDocument()
   })
 
   it('首页保留商品与不记名礼品卡两条核心入口', () => {
@@ -51,7 +79,10 @@ describe('应用框架', () => {
 
     const fixedOption = screen.getByText('¥5000').closest('article')
     await user.click(within(fixedOption).getByRole('button', { name: '演示现金购买' }))
-    expect(screen.getByRole('status')).toHaveTextContent('面值 ¥5000')
+    const fixedSuccess = screen.getByRole('dialog', { name: '购买成功' })
+    expect(fixedSuccess).toHaveTextContent('¥5000')
+    expect(fixedSuccess).toHaveTextContent('鲜味已备好，开始您的海鲜大餐吧。')
+    await user.click(within(fixedSuccess).getByRole('button', { name: '继续选购' }))
 
     const customInput = screen.getByLabelText('自定义金额（元）')
     await user.type(customInput, '12.5')
@@ -66,7 +97,11 @@ describe('应用框架', () => {
     await user.clear(customInput)
     await user.type(customInput, '1234')
     await user.click(screen.getByRole('button', { name: '演示现金购买自定义卡' }))
-    expect(screen.getByRole('status')).toHaveTextContent('面值 ¥1234')
-    expect(screen.getAllByText('¥1234')).toHaveLength(1)
+    const customSuccess = screen.getByRole('dialog', { name: '购买成功' })
+    expect(customSuccess).toHaveTextContent('¥1234')
+    await user.click(within(customSuccess).getByRole('button', { name: '查看我的礼品卡' }))
+
+    const ownedSection = screen.getByRole('heading', { name: '我的礼品卡' }).closest('section')
+    expect(within(ownedSection).getAllByText('¥1234')).toHaveLength(1)
   })
 })

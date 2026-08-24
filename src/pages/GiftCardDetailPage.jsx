@@ -40,7 +40,6 @@ export default function GiftCardDetailPage() {
       <section className="card-ledger">
         <h1>礼品卡详情</h1>
         <div><span>当前状态</span><strong>{statusText[card.status]}</strong></div>
-        <div><span>转赠次数</span><strong>{card.transferCount || 0} 次（演示）</strong></div>
         <div><span>关联账户</span><strong>{card.associatedAccount || '未关联（不记名）'}</strong></div>
       </section>
 

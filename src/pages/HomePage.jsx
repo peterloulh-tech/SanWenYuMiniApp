@@ -8,7 +8,7 @@ export default function HomePage() {
       <section className="hero">
         <div className="hero-photo" aria-hidden="true" />
         <div className="hero-copy">
-          <h1>今晚，吃一份真正新鲜的三文鱼。</h1>
+          <h1><span>今晚，</span><span>吃一份真正</span><span>新鲜的三文鱼。</span></h1>
           <Link className="button button--primary" to="/products">开始选购</Link>
         </div>
       </section>

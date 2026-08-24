@@ -18,10 +18,10 @@ colors:
 typography:
   display:
     fontFamily: "SF Pro Display, Avenir Next, PingFang SC, Microsoft YaHei, sans-serif"
-    fontSize: "clamp(36px, 10.5vw, 47px)"
+    fontSize: "clamp(32px, 8.4vw, 36px)"
     fontWeight: 700
-    lineHeight: 1.5
-    letterSpacing: "-0.045em"
+    lineHeight: 1.28
+    letterSpacing: "-0.04em"
   headline:
     fontFamily: "SF Pro Display, Avenir Next, PingFang SC, Microsoft YaHei, sans-serif"
     fontSize: "23px"
@@ -69,14 +69,14 @@ components:
     typography: "{typography.label}"
     rounded: "{rounded.control}"
     padding: "0 19px"
-    height: "51px"
+    height: "47px"
   button-primary-hover:
     backgroundColor: "{colors.salmon-deep}"
     textColor: "{colors.sea}"
     typography: "{typography.label}"
     rounded: "{rounded.control}"
     padding: "0 19px"
-    height: "51px"
+    height: "47px"
   demo-badge:
     backgroundColor: "{colors.paper}"
     textColor: "{colors.salmon-deep}"
@@ -89,13 +89,13 @@ components:
     textColor: "{colors.ink}"
     rounded: "{rounded.card}"
     padding: "0 0 13px"
-    width: "174px"
+    width: "142px"
   gift-card-entry:
     backgroundColor: "{colors.silver}"
     textColor: "{colors.sea}"
     rounded: "{rounded.card}"
-    padding: "22px 18px"
-    height: "154px"
+    padding: "18px 16px"
+    height: "146px"
   bottom-navigation:
     backgroundColor: "{colors.sea}"
     textColor: "{colors.ink-soft}"
@@ -163,7 +163,7 @@ components:
 
 ### Hierarchy
 
-- **Display**（700，响应式 36–47px，行高 1.5）：仅用于首页主视觉标题，承担第一视口的说服力。
+- **Display**（700，响应式 32–36px，行高 1.28）：仅用于首页主视觉标题，并按基线固定为三行构图。
 - **Headline**（700，23px，行高 1.2）：用于区块标题和一级内容分组。
 - **Title**（700，14px，行高 1.3）：用于商品、卡片和列表项目名称。
 - **Body**（400，12px，行高 1.65）：用于短说明、规则与功能解释；移动端正文保持紧凑而不压缩行高。
@@ -177,7 +177,7 @@ components:
 
 应用以 `min(100%, 430px)` 的单列移动画布为核心。在小于 700px 的视口中画布贴合浏览器宽度；从 700px 起，页面上下各保留 22px 舞台留白，容器使用 26px 外圆角并在桌面端居中。页面最小支持 320px，整页隐藏横向溢出；横向商品轨道允许自身滚动。
 
-主内容通常采用 18–24px 的水平内边距，区块节奏集中在 24–28px，卡片内部多使用 12–20px。固定顶栏高 74px，底部五栏导航高 72px；正文底部必须计入导航与安全区，固定操作条也必须停在导航上方。360px 以下压缩顶栏间距、主视觉字级和礼品卡横幅内部列宽，但保留商品、金额、状态与主操作。
+主内容通常采用 18–24px 的水平内边距，区块节奏集中在 24–28px，卡片内部多使用 12–20px。固定顶栏高 64px，底部五栏导航高 72px；正文底部必须计入导航与安全区，固定操作条也必须停在导航上方。首页主视觉高约 366px，让品牌栏、摄影、信任栏和商品首屏节奏接近唯一基线。360px 以下压缩顶栏间距、主视觉字级和礼品卡横幅内部列宽，但保留商品、金额、状态与主操作。
 
 **The 430 Canvas Rule.** 新页面必须首先在 430px 画布中成立，再验证 320px 收缩与桌面居中；不得把桌面宽度当作内容扩张空间。
 
@@ -198,7 +198,7 @@ components:
 
 ## Shapes
 
-形态以克制的小圆角为主：企业徽标使用 4px，按钮使用 6px，商品与礼品卡入口使用 8px，通用面板常用 9–12px。999px 只用于状态点、数量徽标和短胶囊；26px 只属于桌面端应用外壳。银灰礼品卡视觉允许轻微旋转形成实体卡片感，但普通卡片保持正向、稳定。
+形态以克制的小圆角为主：企业徽标使用 4px，按钮使用 6px，商品与礼品卡入口使用 8px，通用面板常用 9–12px。999px 只用于状态点、数量徽标和短胶囊；26px 只属于桌面端应用外壳。银灰礼品卡只保留基线素材内部已有的实体卡角度，外层容器和裁切不得再次旋转。
 
 **The Bounded Radius Rule.** 内容组件默认停留在 4–12px 圆角范围；超大圆角只用于应用外壳，完整胶囊只用于徽标和微状态。
 
@@ -206,7 +206,7 @@ components:
 
 ### Buttons
 
-- **Shape:** 紧凑矩形按钮，轻微圆角（6px），首页主按钮高度 51px。
+- **Shape:** 紧凑矩形按钮，轻微圆角（6px），主按钮默认高度 47px，首页主视觉按钮收紧为 44px。
 - **Primary:** 鲑鱼行动橙背景配近黑海蓝文字，左右内边距 19px，使用明确完整动词。
 - **Hover / Focus:** 悬停切换到明亮鲑鱼橙；按压缩放至 0.98；键盘焦点使用 3px 珊瑚焦点环并外偏移 3px。
 - **Secondary / Ghost:** 深海表面或透明背景配冷色细边框；关键次级动作可使用半透明鲑鱼边框和亮鲑鱼文字。
@@ -219,7 +219,7 @@ components:
 ### Cards / Containers
 
 - **Corner Style:** 商品卡和首页礼品卡入口使用 8px；跨页普通面板使用 9–12px。
-- **Background:** 商品卡使用陈列面蓝；礼品卡入口使用银灰金属渐变与近黑海蓝文字；状态礼品卡使用受控的深海蓝或单一状态色渐变。
+- **Background:** 商品卡使用陈列面蓝；首页入口、我的礼品卡和礼品卡详情统一使用银灰金属渐变与近黑海蓝文字。状态由标签、明度与可操作性表达，不再为每个状态铺设不同整卡底色。
 - **Shadow Strategy:** 仅交互陈列或重要礼赠容器使用结构性阴影。
 - **Border:** 使用半透明冷色细线；银灰礼品卡使用更明亮的金属边界。
 - **Internal Padding:** 首页商品卡正文 12px 左右；通用面板 17–20px；礼品卡入口 22px × 18px。
@@ -232,7 +232,7 @@ components:
 
 ### Navigation
 
-顶部品牌栏高 74px，使用半透明近黑海蓝、18px 模糊和底部冷色细线；底部导航固定为五等分、高 72px，默认使用雾灰，活跃项仅切换为明亮鲑鱼橙并增加 16px × 2px 指示条。图标保持 21–23px 的统一线性描边，标签保持 10px。
+顶部品牌栏高 64px，使用半透明近黑海蓝、18px 模糊和底部冷色细线；底部导航固定为五等分、高 72px，默认使用雾灰，活跃项仅切换为明亮鲑鱼橙并增加 16px × 2px 指示条。图标保持 21–23px 的统一线性描边，标签保持 10px。
 
 ### Trust Strip
 
@@ -240,7 +240,15 @@ components:
 
 ### Gift Card Entry
 
-首页礼品卡入口是系统的签名组件：银灰金属渐变承载深蓝文字，实体卡片轻微旋转并配结构阴影，右侧箭头维持清晰入口感。礼赠材质必须保持冷、稳、可信，不发展成金色、米色或手作纸张风格。
+首页礼品卡入口是系统的签名组件：银灰金属渐变承载深蓝文字，实体卡片沿用基线素材已有角度并配结构阴影，右侧箭头维持清晰入口感；CSS 不再额外旋转卡片。礼赠材质必须保持冷、稳、可信，不发展成金色、米色或手作纸张风格。
+
+### Gift Card Collection
+
+我的礼品卡使用四段筛选控件，默认显示未兑入；已兑入、转赠和退卡可单独切换，退卡同时收纳审核中与已退卡/失效。列表和详情共用银灰金属卡体，内部转赠次数不属于用户信息层级，不在界面展示。
+
+### Success Dialog
+
+购卡完成使用居中的深海蓝成功弹窗，明确展示“购买成功”、礼品卡金额和一句简短祝福语。弹窗提供继续选购与查看我的礼品卡两个动作，打开时聚焦可关闭按钮，并支持 Escape 关闭。
 
 ## Do's and Don'ts
 

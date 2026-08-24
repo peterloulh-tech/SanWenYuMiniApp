@@ -1,5 +1,5 @@
-import { ArrowRight, BadgeAlert, CircleDollarSign, Gift, Send } from 'lucide-react'
-import { useState } from 'react'
+import { ArrowRight, BadgeAlert, Check, CircleDollarSign, Gift, Send } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { giftCardOptions } from '../data/mockData'
 import { MAX_SAFE_GIFT_CARD_AMOUNT } from '../domain/giftCard'
@@ -13,10 +13,43 @@ const statusText = {
   returned: '已退卡/失效',
 }
 
+const cardFilters = [
+  { id: 'unredeemed', label: '未兑入', statuses: ['unredeemed'] },
+  { id: 'redeemed', label: '已兑入', statuses: ['redeemed'] },
+  { id: 'transfer', label: '转赠', statuses: ['transfer_pending'] },
+  { id: 'return', label: '退卡', statuses: ['return_pending', 'returned'] },
+]
+
 export default function GiftCardsPage() {
   const { giftCards, notice, purchaseGiftCard } = useDemo()
   const [customAmount, setCustomAmount] = useState('')
   const [customError, setCustomError] = useState('')
+  const [activeFilter, setActiveFilter] = useState('unredeemed')
+  const [purchaseSuccess, setPurchaseSuccess] = useState(null)
+  const ownedSectionRef = useRef(null)
+  const closeSuccessRef = useRef(null)
+
+  const activeFilterConfig = cardFilters.find((filter) => filter.id === activeFilter)
+  const filteredCards = useMemo(() => giftCards.filter(
+    (card) => activeFilterConfig.statuses.includes(card.status),
+  ), [activeFilterConfig.statuses, giftCards])
+
+  useEffect(() => {
+    if (!purchaseSuccess) return undefined
+    closeSuccessRef.current?.focus()
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') setPurchaseSuccess(null)
+    }
+    document.addEventListener('keydown', closeOnEscape)
+    return () => document.removeEventListener('keydown', closeOnEscape)
+  }, [purchaseSuccess])
+
+  const completePurchase = (amount, label) => {
+    const purchased = purchaseGiftCard(amount, label)
+    setActiveFilter('unredeemed')
+    setPurchaseSuccess(purchased)
+    return purchased
+  }
 
   const purchaseCustomGiftCard = () => {
     const amount = Number(customAmount)
@@ -28,7 +61,7 @@ export default function GiftCardsPage() {
       setCustomError('金额超出演示安全范围')
       return
     }
-    purchaseGiftCard(amount)
+    completePurchase(amount, '自定义礼品卡')
     setCustomAmount('')
     setCustomError('')
   }
@@ -61,7 +94,7 @@ export default function GiftCardsPage() {
                 <strong>¥{option.amount}</strong>
                 <p>单张不记名礼品卡</p>
               </div>
-              <button type="button" onClick={() => purchaseGiftCard(option.amount, option.label)}>演示现金购买</button>
+              <button type="button" onClick={() => completePurchase(option.amount, option.label)}>演示现金购买</button>
             </article>
           ))}
           <article className="gift-plan gift-plan--custom">
@@ -87,15 +120,32 @@ export default function GiftCardsPage() {
         </div>
       </section>
 
-      <section className="gift-section gift-section--owned">
+      <section className="gift-section gift-section--owned" ref={ownedSectionRef}>
         <div className="section-heading">
           <div>
             <h2>我的礼品卡</h2>
             <p>状态与关联账户均为演示数据</p>
           </div>
         </div>
+        <div className="owned-card-filters" aria-label="礼品卡状态筛选">
+          {cardFilters.map((filter) => {
+            const count = giftCards.filter((card) => filter.statuses.includes(card.status)).length
+            return (
+              <button
+                aria-label={`${filter.label} ${count} 张`}
+                aria-pressed={activeFilter === filter.id}
+                className={activeFilter === filter.id ? 'is-active' : ''}
+                key={filter.id}
+                type="button"
+                onClick={() => setActiveFilter(filter.id)}
+              >
+                <span>{filter.label}</span><b>{count}</b>
+              </button>
+            )
+          })}
+        </div>
         <div className="owned-cards">
-          {giftCards.map((card) => (
+          {filteredCards.map((card) => (
             <Link className={`owned-card owned-card--${card.status}`} to={`/gift-cards/${card.id}`} key={card.id}>
               <div className="owned-card-top">
                 <span>{statusText[card.status]}</span>
@@ -103,7 +153,7 @@ export default function GiftCardsPage() {
               </div>
               <strong>¥{card.amount}</strong>
               <div className="owned-card-bottom">
-                <span>不记名 · 转赠 {card.transferCount || 0} 次</span>
+                <span>不记名礼品卡</span>
                 <ArrowRight size={18} />
               </div>
             </Link>
@@ -117,6 +167,33 @@ export default function GiftCardsPage() {
         <div><Send size={20} /><p><strong>转赠与兑入互斥</strong><span>转赠中不能兑入，领取后再由持卡人决定。</span></p></div>
         <div><BadgeAlert size={20} /><p><strong>仅未兑入可退卡</strong><span>当前演示统一按卡面值 90% 预计退款；人工只审核资格。</span></p></div>
       </section>
+
+      {purchaseSuccess && (
+        <div className="success-dialog-backdrop" role="presentation">
+          <section
+            aria-labelledby="gift-purchase-success-title"
+            aria-modal="true"
+            className="success-dialog"
+            role="dialog"
+          >
+            <span className="success-dialog-icon" aria-hidden="true"><Check /></span>
+            <h2 id="gift-purchase-success-title">购买成功</h2>
+            <p className="success-dialog-amount">礼品卡金额 <strong>¥{purchaseSuccess.amount}</strong></p>
+            <p>鲜味已备好，开始您的海鲜大餐吧。</p>
+            <div>
+              <button ref={closeSuccessRef} type="button" onClick={() => setPurchaseSuccess(null)}>继续选购</button>
+              <button
+                className="button button--primary"
+                type="button"
+                onClick={() => {
+                  setPurchaseSuccess(null)
+                  ownedSectionRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+                }}
+              >查看我的礼品卡</button>
+            </div>
+          </section>
+        </div>
+      )}
     </div>
   )
 }
