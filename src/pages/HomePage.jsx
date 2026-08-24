@@ -1,23 +1,31 @@
-import { ArrowRight, Building2, Snowflake, Truck } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import homeReference from '../../projectFiles/ui-reference/01-selected-home-gift-card.png'
 import { products } from '../data/mockData'
 
 export default function HomePage() {
   return (
     <div className="page home-page">
-      <section className="hero">
-        <div className="hero-photo" aria-hidden="true" />
-        <div className="hero-copy">
-          <h1><span>今晚，</span><span>吃一份真正</span><span>新鲜的三文鱼。</span></h1>
-          <Link className="button button--primary" to="/products">开始选购</Link>
-        </div>
+      <section className="home-showcase" aria-label="首页主视觉">
+        <img
+          className="home-showcase-image"
+          src={homeReference}
+          alt=""
+          aria-hidden="true"
+          decoding="async"
+          fetchPriority="high"
+          draggable="false"
+        />
+        <h1 className="sr-only">今晚，吃一份真正新鲜的三文鱼。</h1>
+        <Link className="home-showcase-cta" to="/products">
+          <span className="sr-only">开始选购</span>
+        </Link>
+        <ul className="sr-only" aria-label="服务说明">
+          <li>企业直营</li>
+          <li>全程冷链</li>
+          <li>模拟物流</li>
+        </ul>
       </section>
-
-      <div className="trust-strip" aria-label="服务说明">
-        <span><Building2 aria-hidden="true" /> 企业直营</span>
-        <span><Snowflake aria-hidden="true" /> 全程冷链</span>
-        <span><Truck aria-hidden="true" /> 模拟物流</span>
-      </div>
 
       <section className="section-block">
         <div className="section-heading">

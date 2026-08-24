@@ -96,23 +96,18 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .page--quiet h1 { margin: 22px 0 8px; font-size: 34px; }
 .page--quiet p { color: var(--ink-soft); line-height: 1.7; }
 
-.hero { min-height: 366px; padding: 37px 24px 25px; display: flex; align-items: flex-start; position: relative; overflow: hidden; background: #021426; color: #f2f6f9; isolation: isolate; }
-.hero::before { content: ""; position: absolute; inset: 0; z-index: 0; background: linear-gradient(90deg, rgba(2,16,30,.98) 0%, rgba(2,17,32,.9) 31%, rgba(2,17,32,.28) 64%, rgba(2,17,32,.12) 100%), linear-gradient(0deg, rgba(2,17,32,.2), transparent 52%); }
-.hero::after { content: ""; position: absolute; z-index: 1; inset: auto 0 0; height: 42px; pointer-events: none; background: linear-gradient(0deg, #021426 8%, rgba(2,20,38,.76) 56%, transparent); }
-.hero-photo { position: absolute; inset: 0 0 0 18%; z-index: -1; background-image: url('../projectFiles/ui-reference/01-selected-home-gift-card.png'); background-repeat: no-repeat; background-size: 480px auto; background-position: right -58px; filter: saturate(1.05) contrast(1.04); }
-.hero-copy { width: 66%; position: relative; z-index: 2; }
-.hero h1 { max-width: 260px; margin: 0; font-size: clamp(32px, 8.4vw, 36px); line-height: 1.28; letter-spacing: -.04em; text-shadow: 0 3px 20px rgba(0,8,16,.5); }
-.hero h1 span { display: block; white-space: nowrap; }
+.sr-only { width: 1px; height: 1px; padding: 0; margin: -1px; position: absolute; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+/* Approved reference crop: source y=100..890; CTA source bounds approximately x=49..237, y=449..524. */
+.home-showcase { aspect-ratio: 853 / 790; position: relative; overflow: hidden; background: #03182a; }
+.home-showcase-image { width: 100%; height: auto; max-width: none; position: absolute; inset: 0 auto auto 0; transform: translateY(-5.422993%); pointer-events: none; user-select: none; }
+.home-showcase-cta { width: 22.1%; height: 9.5%; position: absolute; z-index: 1; top: 44.2%; left: 5.74%; border-radius: 6px; }
+.home-showcase-cta::before { content: ""; position: absolute; inset: -8px -4px; }
+.home-showcase-cta:focus-visible { outline: 3px solid #f4f8fb; outline-offset: 3px; box-shadow: 0 0 0 6px rgba(3,22,41,.76); }
 .button { min-height: 45px; padding: 0 17px; border: 0; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer; font-weight: 750; transition: transform .2s ease, background-color .2s ease, border-color .2s ease; }
 .button:active, .nav-item:active, .product-tile:active, .gift-entry:active { transform: scale(.98); }
 .button--primary { min-height: 47px; padding: 0 18px; background: var(--salmon); color: var(--sea); box-shadow: 0 12px 28px rgba(80,21,16,.3); }
 .button--primary:hover { background: var(--salmon-deep); }
-.hero .button--primary { min-height: 44px; margin-top: 25px; font-size: 13px; }
-
-.trust-strip { min-height: 54px; display: grid; grid-template-columns: repeat(3, 1fr); background: #09243c; color: #d1dae2; border-top: 1px solid rgba(203,219,232,.18); border-bottom: 1px solid rgba(203,219,232,.14); }
-.trust-strip span { min-width: 0; min-height: 45px; padding: 7px 5px; display: flex; align-items: center; justify-content: center; gap: 6px; border-right: 1px solid rgba(203,219,232,.18); font-size: 10px; white-space: nowrap; }
-.trust-strip span:last-child { border-right: 0; }
-.trust-strip svg { width: 19px; height: 19px; color: var(--silver); stroke-width: 1.8; }
 
 .section-block { padding: 24px 0 21px; background: linear-gradient(180deg, #061c31, #05192b); }
 .section-heading { padding: 0 20px; display: flex; justify-content: space-between; align-items: end; gap: 20px; }
@@ -476,10 +471,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .brand-lockup strong { font-size: 17px; }
   .enterprise-badge { padding-inline: 5px; }
   .demo-pill { padding-inline: 6px; }
-  .hero { min-height: 344px; padding: 34px 18px 22px; }
-  .hero h1 { font-size: 31px; }
-  .hero-photo { left: 11%; background-size: 448px auto; background-position-y: -54px; }
-  .trust-strip span { font-size: 9px; }
   .gift-entry { grid-template-columns: minmax(0, 1fr) 122px 17px; padding-inline: 14px; }
   .gift-entry h2 { font-size: 19px; }
   .gift-card-visual { width: 130px; height: 78px; background-position: -174px -727px; }
@@ -493,14 +484,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
   body { padding: 22px 0; }
   .app-shell { min-height: calc(100vh - 44px); border-radius: 26px; overflow: hidden; }
   .bottom-nav { border-radius: 0 0 26px 26px; }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .hero-copy { animation: hero-in .7s cubic-bezier(.16, 1, .3, 1) both; }
-  @keyframes hero-in {
-    from { opacity: .35; filter: blur(7px); clip-path: inset(0 100% 0 0); }
-    to { opacity: 1; filter: blur(0); clip-path: inset(0); }
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

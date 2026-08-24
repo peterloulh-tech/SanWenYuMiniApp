@@ -69,6 +69,33 @@ describe('应用框架', () => {
     expect(screen.getByText('支持自定义正整数金额')).toBeInTheDocument()
   })
 
+  it('首页摄影主视觉保留可访问的标题与选购入口', () => {
+    render(
+      <MemoryRouter>
+        <App />
+      </MemoryRouter>,
+    )
+
+    const hero = screen.getByRole('region', { name: '首页主视觉' })
+    expect(within(hero).getByRole('heading', { level: 1 })).toHaveTextContent('今晚，吃一份真正新鲜的三文鱼。')
+    expect(within(hero).getByRole('link', { name: '开始选购' })).toHaveAttribute('href', '/products')
+  })
+
+  it('首页信任说明以三项服务列表提供给辅助技术', () => {
+    render(
+      <MemoryRouter>
+        <App />
+      </MemoryRouter>,
+    )
+
+    const services = screen.getByRole('list', { name: '服务说明' })
+    expect(within(services).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      '企业直营',
+      '全程冷链',
+      '模拟物流',
+    ])
+  })
+
   it('固定大额档位与自定义正整数都只生成一张礼品卡', async () => {
     const user = userEvent.setup()
     render(
