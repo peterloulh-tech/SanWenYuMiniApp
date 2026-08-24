@@ -33,11 +33,8 @@ export default function GiftCardDetailPage() {
       {notice && <div className="notice-bar" role="status">{notice}</div>}
       <section className={`gift-card-large gift-card-large--${card.status}`}>
         <GiftCardArtwork className="gift-card-large-artwork" />
-        <span className="gift-card-large-status">{statusText[card.status]}</span>
-        <div className="gift-card-large-value">
-          <strong>¥{card.amount}</strong>
-          <p>{card.id}</p>
-        </div>
+        <strong className="gift-card-large-value">¥{card.amount}</strong>
+        <small className="gift-card-large-id">{card.id}</small>
       </section>
 
       <section className="card-ledger">

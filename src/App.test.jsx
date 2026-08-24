@@ -23,7 +23,7 @@ describe('应用框架', () => {
       </MemoryRouter>,
     )
 
-    expect(screen.getAllByText('已退卡/失效')).toHaveLength(2)
+    expect(screen.getAllByText('已退卡/失效')).toHaveLength(1)
     expect(screen.getByText(/仅为终态演示/)).toBeInTheDocument()
     expect(screen.queryByText('转赠次数')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /兑入|转赠|退卡/ })).not.toBeInTheDocument()
@@ -66,6 +66,20 @@ describe('应用框架', () => {
     const card = screen.getByText('GC-DEMO-1000').closest('a')
     expect(within(card).queryByText('未兑入')).not.toBeInTheDocument()
     expect(card).toHaveAccessibleName(/未兑入礼品卡.*¥1000.*GC-DEMO-1000/)
+  })
+
+  it('礼品卡详情卡面不重复状态并将卡号独立到右下角', () => {
+    render(
+      <MemoryRouter initialEntries={['/gift-cards/GC-DEMO-1000']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    const detailCard = screen.getByRole('img', { name: '鲑礼直达银色礼品卡卡面' }).closest('section')
+    expect(within(detailCard).queryByText('未兑入')).not.toBeInTheDocument()
+    expect(within(detailCard).getByText('¥1000')).toHaveClass('gift-card-large-value')
+    expect(within(detailCard).getByText('GC-DEMO-1000')).toHaveClass('gift-card-large-id')
+    expect(screen.getByText('当前状态').closest('div')).toHaveTextContent('当前状态未兑入')
   })
 
   it('首页保留商品与不记名礼品卡两条核心入口', () => {

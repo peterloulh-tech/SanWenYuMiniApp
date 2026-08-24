@@ -251,15 +251,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .gift-card-large { aspect-ratio: 1.7; min-height: 0; margin: 8px 20px 22px; padding: 22px; position: relative; isolation: isolate; overflow: hidden; border-radius: 12px; color: var(--sea); box-shadow: 0 18px 34px rgba(0,7,15,.3); }
 .gift-card-large-artwork { position: absolute; z-index: -2; inset: 0; border-radius: inherit; }
 .gift-card-large::after { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(180deg, rgba(233,239,244,.08), transparent 42%, rgba(230,236,241,.36)); pointer-events: none; }
-.gift-card-large-status { position: absolute; z-index: 1; top: 18px; right: 18px; padding: 5px 8px; border-radius: 99px; background: rgba(3,22,41,.82); color: #f1f5f8; font-size: 9px; }
-.gift-card-large-value { position: absolute; z-index: 1; right: 22px; bottom: 20px; left: 22px; }
-.gift-card-large-value strong,
-.gift-card-large-value p { display: block; }
-.gift-card-large-value strong { color: var(--sea); font-family: inherit; font-size: 44px; font-weight: 800; letter-spacing: -.045em; line-height: 1; text-shadow: 0 1px 0 rgba(255,255,255,.78); }
-.gift-card-large-value p { margin: 8px 0 0; color: rgba(3,22,41,.72); font-size: 9px; font-variant-numeric: tabular-nums; font-weight: 650; }
-.gift-card-large--transfer_pending .gift-card-large-status { background: var(--salmon); color: var(--sea); }
-.gift-card-large--return_pending .gift-card-large-status,
-.gift-card-large--returned .gift-card-large-status { background: rgba(58,67,75,.78); }
+.gift-card-large-value { position: absolute; z-index: 1; top: 30%; left: 7%; color: var(--sea); font-family: inherit; font-size: 44px; font-weight: 800; letter-spacing: -.045em; line-height: 1; text-shadow: 0 1px 0 rgba(255,255,255,.78); }
+.gift-card-large-id { position: absolute; z-index: 1; right: 22px; bottom: 20px; color: rgba(3,22,41,.72); font-size: 9px; font-variant-numeric: tabular-nums; font-weight: 650; }
 .gift-card-large--redeemed,
 .gift-card-large--returned { filter: saturate(.62); }
 .card-ledger { margin: 0 20px; }
