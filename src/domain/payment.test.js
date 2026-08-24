@@ -1,7 +1,39 @@
 import { describe, expect, it } from 'vitest'
-import { splitPayment } from './payment'
+import * as paymentDomain from './payment'
+
+const { splitPayment } = paymentDomain
 
 describe('商品演示支付拆分', () => {
+  it('余额足够时只提供全额余额或全额外部支付', () => {
+    const options = paymentDomain.getAvailablePaymentOptions?.(268, 520)
+
+    expect(options?.map(({ id, method, useBalance }) => ({ id, method, useBalance }))).toEqual([
+      { id: 'balance', method: 'balance', useBalance: true },
+      { id: 'wechat', method: 'wechat', useBalance: false },
+      { id: 'alipay', method: 'alipay', useBalance: false },
+    ])
+  })
+
+  it('余额不足且大于零时提供余额补差或全额外部支付', () => {
+    const options = paymentDomain.getAvailablePaymentOptions?.(536, 520)
+
+    expect(options?.map(({ id, method, useBalance }) => ({ id, method, useBalance }))).toEqual([
+      { id: 'balance-wechat', method: 'wechat', useBalance: true },
+      { id: 'balance-alipay', method: 'alipay', useBalance: true },
+      { id: 'wechat', method: 'wechat', useBalance: false },
+      { id: 'alipay', method: 'alipay', useBalance: false },
+    ])
+  })
+
+  it('余额为零时只提供全额外部支付', () => {
+    const options = paymentDomain.getAvailablePaymentOptions?.(268, 0)
+
+    expect(options?.map(({ id, method, useBalance }) => ({ id, method, useBalance }))).toEqual([
+      { id: 'wechat', method: 'wechat', useBalance: false },
+      { id: 'alipay', method: 'alipay', useBalance: false },
+    ])
+  })
+
   it('余额足够时可全额使用余额', () => {
     expect(splitPayment(300, 500, 'balance')).toEqual({ balance: 300, external: 0 })
   })

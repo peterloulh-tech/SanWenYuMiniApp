@@ -1,5 +1,27 @@
 import { fromCents, requireCentAmount } from './money'
 
+export function getAvailablePaymentOptions(total, availableBalance) {
+  if (availableBalance >= total) {
+    return [
+      { id: 'balance', method: 'balance', useBalance: true },
+      { id: 'wechat', method: 'wechat', useBalance: false },
+      { id: 'alipay', method: 'alipay', useBalance: false },
+    ]
+  }
+  if (availableBalance > 0) {
+    return [
+      { id: 'balance-wechat', method: 'wechat', useBalance: true },
+      { id: 'balance-alipay', method: 'alipay', useBalance: true },
+      { id: 'wechat', method: 'wechat', useBalance: false },
+      { id: 'alipay', method: 'alipay', useBalance: false },
+    ]
+  }
+  return [
+    { id: 'wechat', method: 'wechat', useBalance: false },
+    { id: 'alipay', method: 'alipay', useBalance: false },
+  ]
+}
+
 export function splitPayment(total, availableBalance, method, useBalance = true) {
   if (!Number.isFinite(total) || total <= 0) throw new Error('演示订单金额必须大于 0')
   if (!Number.isFinite(availableBalance)) throw new Error('演示余额必须是有效金额')

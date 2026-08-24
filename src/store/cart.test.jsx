@@ -21,6 +21,113 @@ describe('商品购物链路', () => {
     expect(screen.getByText('金额均为演示数据')).toBeInTheDocument()
   })
 
+  it('购物车商品可通过明确的删除操作移除', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter initialEntries={['/products/salmon-portion']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    await user.click(screen.getByRole('button', { name: /^加入购物车/ }))
+    await user.click(within(screen.getByRole('navigation')).getByRole('link', { name: /购物车/ }))
+    await user.click(screen.getByRole('button', { name: '删除冰鲜三文鱼中段' }))
+
+    expect(screen.getByRole('heading', { name: '购物车还是空的' })).toBeInTheDocument()
+  })
+
+  it('购物车明确展示商品金额、演示运费和合计', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter initialEntries={['/products/salmon-portion']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    await user.click(screen.getByRole('button', { name: /^加入购物车/ }))
+    await user.click(within(screen.getByRole('navigation')).getByRole('link', { name: /购物车/ }))
+
+    const summary = screen.getByRole('region', { name: '订单汇总' })
+    expect(summary).toHaveTextContent('商品金额¥268.00')
+    expect(summary).toHaveTextContent('运费（演示）¥0.00')
+    expect(summary).toHaveTextContent('合计¥268.00')
+  })
+
+  it('余额足够时结算页只展示有效的全额支付方案', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter initialEntries={['/products/salmon-portion']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    await user.click(screen.getByRole('button', { name: /^加入购物车/ }))
+    await user.click(within(screen.getByRole('navigation')).getByRole('link', { name: /购物车/ }))
+    await user.click(screen.getByRole('link', { name: /确认订单/ }))
+
+    expect(screen.getByRole('radio', { name: /全额余额支付/ })).toBeChecked()
+    expect(screen.getByRole('radio', { name: /全额微信支付/ })).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: /全额支付宝支付/ })).toBeInTheDocument()
+    expect(screen.queryByRole('radio', { name: /余额 \+ 微信补差/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('radio', { name: /余额 \+ 支付宝补差/ })).not.toBeInTheDocument()
+  })
+
+  it('确认订单页明确展示商品金额、演示运费和合计', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter initialEntries={['/products/salmon-portion']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    await user.click(screen.getByRole('button', { name: /^加入购物车/ }))
+    await user.click(within(screen.getByRole('navigation')).getByRole('link', { name: /购物车/ }))
+    await user.click(screen.getByRole('link', { name: /确认订单/ }))
+
+    const summary = screen.getByRole('region', { name: '金额汇总' })
+    expect(summary).toHaveTextContent('商品金额¥268.00')
+    expect(summary).toHaveTextContent('运费（演示）¥0.00')
+    expect(summary).toHaveTextContent('演示订单合计¥268.00')
+  })
+
+  it('商品结算页明确说明礼品卡不能直接支付', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter initialEntries={['/products/salmon-portion']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    await user.click(screen.getByRole('button', { name: /^加入购物车/ }))
+    await user.click(within(screen.getByRole('navigation')).getByRole('link', { name: /购物车/ }))
+    await user.click(screen.getByRole('link', { name: /确认订单/ }))
+
+    expect(screen.getByText('礼品卡不能直接支付商品')).toBeInTheDocument()
+    expect(screen.queryByRole('radio', { name: /礼品卡/ })).not.toBeInTheDocument()
+  })
+
+  it('结算页随选中方式展示精确到分的演示金额拆分', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter initialEntries={['/products/salmon-portion']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    await user.click(screen.getByRole('button', { name: /^加入购物车/ }))
+    await user.click(within(screen.getByRole('navigation')).getByRole('link', { name: /购物车/ }))
+    await user.click(screen.getByRole('link', { name: /确认订单/ }))
+
+    const split = screen.getByRole('region', { name: '本次金额拆分' })
+    expect(split).toHaveTextContent('演示余额¥268.00')
+    expect(split).toHaveTextContent('外部渠道演示¥0.00')
+    expect(split).toHaveTextContent('合计¥268.00')
+
+    await user.click(screen.getByRole('radio', { name: /全额微信支付/ }))
+    expect(split).toHaveTextContent('演示余额¥0.00')
+    expect(split).toHaveTextContent('外部渠道演示¥268.00')
+  })
+
   it('提交演示支付后进入结果页而不是空购物车', async () => {
     const user = userEvent.setup()
     render(

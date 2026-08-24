@@ -2,22 +2,26 @@ import { ArrowLeft, MapPin, ShieldCheck } from 'lucide-react'
 import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import ProductThumbnail from '../components/ProductThumbnail'
-import { splitPayment } from '../domain/payment'
+import { getAvailablePaymentOptions, splitPayment } from '../domain/payment'
 import { useDemo } from '../store/DemoContext'
+
+const paymentOptionCopy = {
+  balance: { label: '全额余额支付', note: '仅使用商城演示余额' },
+  'balance-wechat': { label: '余额 + 微信补差', note: '先用余额，差额走微信演示' },
+  'balance-alipay': { label: '余额 + 支付宝补差', note: '先用余额，差额走支付宝演示' },
+  wechat: { label: '全额微信支付', note: '不使用商城余额' },
+  alipay: { label: '全额支付宝支付', note: '不使用商城余额' },
+}
 
 export default function CheckoutPage() {
   const { balance, cart, cartTotal, completeDemoOrder } = useDemo()
-  const [paymentChoice, setPaymentChoice] = useState(balance >= cartTotal ? 'balance' : 'balance-wechat')
+  const availableOptions = getAvailablePaymentOptions(cartTotal, balance)
+  const options = availableOptions.map((option) => ({ ...option, ...paymentOptionCopy[option.id] }))
+  const [paymentChoice, setPaymentChoice] = useState(options[0]?.id)
+  const formattedTotal = cartTotal.toFixed(2)
   const navigate = useNavigate()
   if (cart.length === 0) return <Navigate to="/cart" replace />
 
-  const options = [
-    { id: 'balance', label: '仅余额支付', note: `可用演示余额 ¥${balance}`, method: 'balance', useBalance: true, disabled: balance < cartTotal },
-    { id: 'balance-wechat', label: '余额 + 微信补差', note: '先用余额，差额走微信演示', method: 'wechat', useBalance: true },
-    { id: 'balance-alipay', label: '余额 + 支付宝补差', note: '先用余额，差额走支付宝演示', method: 'alipay', useBalance: true },
-    { id: 'wechat', label: '全额微信支付', note: '不使用商城余额', method: 'wechat', useBalance: false },
-    { id: 'alipay', label: '全额支付宝支付', note: '不使用商城余额', method: 'alipay', useBalance: false },
-  ]
   const selected = options.find((option) => option.id === paymentChoice)
   const payment = splitPayment(cartTotal, balance, selected.method, selected.useBalance)
 
@@ -49,35 +53,42 @@ export default function CheckoutPage() {
               <strong>{item.name}</strong>
               <span>{item.unit} × {item.quantity}</span>
             </div>
-            <strong className="checkout-product-price">¥{item.price * item.quantity}</strong>
+            <strong className="checkout-product-price">¥{(item.price * item.quantity).toFixed(2)}</strong>
           </div>
         ))}
       </section>
-      <section className="order-breakdown">
-        <div><span>商品金额</span><strong>¥{cartTotal}</strong></div>
-        <div><span>配送说明</span><strong>免运费（演示）</strong></div>
-        <div className="order-total"><span>演示订单合计</span><strong data-testid="order-total">¥{cartTotal}</strong></div>
+      <section className="order-breakdown" aria-labelledby="order-breakdown-title">
+        <h2 id="order-breakdown-title">金额汇总</h2>
+        <div><span>商品金额</span><strong>¥{formattedTotal}</strong></div>
+        <div><span>运费（演示）</span><strong>¥0.00</strong></div>
+        <div className="order-total"><span>演示订单合计</span><strong data-testid="order-total">¥{formattedTotal}</strong></div>
       </section>
       <section className="payment-panel">
         <div className="payment-heading">
           <h2>选择演示支付方式</h2>
           <span>不产生真实扣款</span>
         </div>
+        <div className="payment-context">
+          <span>可用演示余额 <strong>¥{balance.toFixed(2)}</strong></span>
+          <span>礼品卡不能直接支付商品</span>
+        </div>
         <div className="payment-options">
           {options.map((option) => (
             <label className={paymentChoice === option.id ? 'payment-option is-selected' : 'payment-option'} key={option.id}>
-              <input type="radio" name="payment" value={option.id} checked={paymentChoice === option.id} disabled={option.disabled} onChange={() => setPaymentChoice(option.id)} />
-              <span><strong>{option.label}</strong><small>{option.disabled ? '演示余额不足' : option.note}</small></span>
+              <input type="radio" name="payment" value={option.id} checked={paymentChoice === option.id} onChange={() => setPaymentChoice(option.id)} />
+              <span><strong>{option.label}</strong><small>{option.note}</small></span>
             </label>
           ))}
         </div>
-        <div className="payment-split">
-          <span>演示余额支付 <strong>¥{payment.balance}</strong></span>
-          <span>外部渠道演示 <strong>¥{payment.external}</strong></span>
-        </div>
+        <section className="payment-split" aria-labelledby="payment-split-title">
+          <h3 id="payment-split-title">本次金额拆分</h3>
+          <div><span>演示余额</span><strong>¥{payment.balance.toFixed(2)}</strong></div>
+          <div><span>外部渠道演示</span><strong>¥{payment.external.toFixed(2)}</strong></div>
+          <div className="payment-split-total"><span>合计</span><strong>¥{formattedTotal}</strong></div>
+        </section>
       </section>
       <div className="safety-note"><ShieldCheck size={17} /> 不连接真实支付、账户或物流系统</div>
-      <button className="button button--primary button--wide checkout-submit" type="button" onClick={submitOrder}>提交演示支付 · ¥{cartTotal}</button>
+      <button className="button button--primary button--wide checkout-submit" type="button" onClick={submitOrder}>提交演示支付 · ¥{formattedTotal}</button>
     </div>
   )
 }

@@ -5,6 +5,7 @@ import { useDemo } from '../store/DemoContext'
 
 export default function CartPage() {
   const { cart, cartTotal, updateQuantity } = useDemo()
+  const formattedTotal = cartTotal.toFixed(2)
 
   return (
     <div className="page cart-page">
@@ -32,9 +33,12 @@ export default function CartPage() {
                   <p>{item.unit} · 演示商品</p>
                   <strong>¥{item.price}</strong>
                 </div>
+                <button className="cart-remove" type="button" aria-label={`删除${item.name}`} onClick={() => updateQuantity(item.id, 0)}>
+                  <Trash2 size={13} /> 删除
+                </button>
                 <div className="quantity-control">
-                  <button type="button" aria-label={`减少${item.name}数量`} onClick={() => updateQuantity(item.id, item.quantity - 1)}>
-                    {item.quantity === 1 ? <Trash2 size={14} /> : <Minus size={14} />}
+                  <button type="button" aria-label={`减少${item.name}数量`} disabled={item.quantity === 1} onClick={() => updateQuantity(item.id, item.quantity - 1)}>
+                    <Minus size={14} />
                   </button>
                   <b>{item.quantity}</b>
                   <button type="button" aria-label={`增加${item.name}数量`} disabled={Number.isInteger(item.stock) && item.quantity >= item.stock} onClick={() => updateQuantity(item.id, item.quantity + 1)}><Plus size={14} /></button>
@@ -42,11 +46,13 @@ export default function CartPage() {
               </article>
             ))}
           </div>
-          <section className="cart-summary">
-            <div><span>商品合计</span><strong data-testid="order-total">¥{cartTotal}</strong></div>
-            <div><span>配送说明</span><strong>免运费（演示）</strong></div>
+          <section className="cart-summary" aria-labelledby="cart-summary-title">
+            <h2 id="cart-summary-title">订单汇总</h2>
+            <div><span>商品金额</span><strong>¥{formattedTotal}</strong></div>
+            <div><span>运费（演示）</span><strong>¥0.00</strong></div>
+            <div className="cart-summary-total"><span>合计</span><strong data-testid="order-total">¥{formattedTotal}</strong></div>
             <p>最终价格、优惠与库存均以演示状态为准。</p>
-            <Link className="button button--primary button--wide" to="/checkout">确认订单 · ¥{cartTotal}</Link>
+            <Link className="button button--primary button--wide" to="/checkout">确认订单 · ¥{formattedTotal}</Link>
           </section>
         </>
       )}
