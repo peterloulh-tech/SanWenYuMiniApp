@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { products } from '../data/mockData'
 import {
   DEMO_SESSION_STORAGE_KEY,
   createInitialDemoState,
@@ -6,11 +7,25 @@ import {
   saveDemoSession,
 } from './sessionState'
 
+function createValidCartItem(product = products[0], spec = product.specs[0]) {
+  return {
+    ...product,
+    id: `${product.id}:${spec.id}`,
+    productId: product.id,
+    selectedSpecId: spec.id,
+    specLabel: spec.label,
+    unit: spec.label,
+    price: spec.price,
+    stock: spec.stock,
+    quantity: 2,
+  }
+}
+
 describe('本地演示会话状态', () => {
   it('初始状态包含商城、礼品卡、订单和模拟物流数据', () => {
     const state = createInitialDemoState()
 
-    expect(state.sessionSchemaVersion).toBe(2)
+    expect(state.sessionSchemaVersion).toBe(3)
     expect(state.dataNature).toBe('local_demo')
     expect(state.cart).toEqual([])
     expect(state.balance).toBe(520)
@@ -30,16 +45,54 @@ describe('本地演示会话状态', () => {
 
   it('保存并恢复同一浏览器会话中的可变演示状态', () => {
     const state = createInitialDemoState()
-    state.cart = [{ id: 'salmon-portion', quantity: 2, isDemo: true }]
+    const product = products[0]
+    const spec = product.specs[0]
+    state.cart = [createValidCartItem(product, spec)]
     state.balance = 252
 
     saveDemoSession(state)
 
     expect(loadDemoSession()).toMatchObject({
       dataNature: 'local_demo',
-      cart: [{ id: 'salmon-portion', quantity: 2, isDemo: true }],
+      cart: [{
+        id: 'salmon-portion:500g-standard',
+        productId: 'salmon-portion',
+        selectedSpecId: '500g-standard',
+        stock: 18,
+        quantity: 2,
+        isDemo: true,
+      }],
       balance: 252,
     })
+  })
+
+  it('版本 3 会话中伪造的旧式购物车行也安全回退', () => {
+    const invalidState = createInitialDemoState()
+    invalidState.cart = [{ id: 'salmon-portion', quantity: 2, isDemo: true }]
+    sessionStorage.setItem(DEMO_SESSION_STORAGE_KEY, JSON.stringify(invalidState))
+
+    expect(loadDemoSession().cart).toEqual([])
+  })
+
+  it('版本 3 会话中的价格或库存必须与当前商品规格一致', () => {
+    const tamperedState = createInitialDemoState()
+    tamperedState.cart = [{
+      ...createValidCartItem(),
+      price: 0.01,
+      stock: 999,
+    }]
+    sessionStorage.setItem(DEMO_SESSION_STORAGE_KEY, JSON.stringify(tamperedState))
+
+    expect(loadDemoSession().cart).toEqual([])
+  })
+
+  it('版本 3 会话不得恢复重复的同规格购物车行', () => {
+    const duplicatedState = createInitialDemoState()
+    const item = createValidCartItem()
+    duplicatedState.cart = [item, { ...item }]
+    sessionStorage.setItem(DEMO_SESSION_STORAGE_KEY, JSON.stringify(duplicatedState))
+
+    expect(loadDemoSession().cart).toEqual([])
   })
 
   it('会话缓存损坏时回退到全新的本地 Mock 状态', () => {
@@ -70,6 +123,15 @@ describe('本地演示会话状态', () => {
       estimatedRefund: 270,
       returnPolicyVersion: 'demo-2026-08-90pct',
     })
+  })
+
+  it('规格化购物车不恢复版本 2 的旧商品行', () => {
+    const staleState = createInitialDemoState()
+    staleState.sessionSchemaVersion = 2
+    staleState.cart = [{ id: 'salmon-portion', quantity: 2, isDemo: true }]
+    sessionStorage.setItem(DEMO_SESSION_STORAGE_KEY, JSON.stringify(staleState))
+
+    expect(loadDemoSession().cart).toEqual([])
   })
 
   it('当前策略元数据下的错误退款派生金额不得恢复', () => {

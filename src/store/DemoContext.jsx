@@ -29,17 +29,27 @@ export function DemoProvider({ children }) {
 
   const addToCart = (product, quantity = 1) => {
     setCart((current) => {
+      const requestedQuantity = Math.max(0, Math.floor(quantity))
+      const stockLimit = Number.isInteger(product.stock) ? product.stock : Number.POSITIVE_INFINITY
       const existing = current.find((item) => item.id === product.id)
       if (existing) {
-        return current.map((item) => (item.id === product.id ? { ...item, quantity: item.quantity + quantity } : item))
+        const nextQuantity = Math.min(stockLimit, existing.quantity + requestedQuantity)
+        if (nextQuantity === existing.quantity) return current
+        return current.map((item) => (item.id === product.id ? { ...item, quantity: nextQuantity } : item))
       }
-      return [...current, { ...product, quantity }]
+      const nextQuantity = Math.min(stockLimit, requestedQuantity)
+      if (nextQuantity <= 0) return current
+      return [...current, { ...product, quantity: nextQuantity }]
     })
   }
 
   const updateQuantity = (productId, quantity) => {
     setCart((current) => current
-      .map((item) => (item.id === productId ? { ...item, quantity: Math.max(0, quantity) } : item))
+      .map((item) => {
+        if (item.id !== productId) return item
+        const stockLimit = Number.isInteger(item.stock) ? item.stock : Number.POSITIVE_INFINITY
+        return { ...item, quantity: Math.min(stockLimit, Math.max(0, Math.floor(quantity))) }
+      })
       .filter((item) => item.quantity > 0))
   }
 

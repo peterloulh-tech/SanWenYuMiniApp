@@ -13,7 +13,7 @@ describe('商品购物链路', () => {
       </MemoryRouter>,
     )
 
-    await user.click(screen.getByRole('button', { name: '加入购物车' }))
+    await user.click(screen.getByRole('button', { name: /^加入购物车/ }))
     expect(screen.getByTestId('cart-count')).toHaveTextContent('1')
 
     await user.click(within(screen.getByRole('navigation')).getByRole('link', { name: /购物车/ }))
@@ -29,7 +29,7 @@ describe('商品购物链路', () => {
       </MemoryRouter>,
     )
 
-    await user.click(screen.getByRole('button', { name: '加入购物车' }))
+    await user.click(screen.getByRole('button', { name: /^加入购物车/ }))
     await user.click(within(screen.getByRole('navigation')).getByRole('link', { name: /购物车/ }))
     await user.click(screen.getByRole('link', { name: /确认订单/ }))
     await user.click(screen.getByRole('button', { name: /提交演示支付/ }))
@@ -46,7 +46,7 @@ describe('商品购物链路', () => {
       </MemoryRouter>,
     )
 
-    await user.click(screen.getByRole('button', { name: '加入购物车' }))
+    await user.click(screen.getByRole('button', { name: /^加入购物车/ }))
     expect(screen.getByTestId('cart-count')).toHaveTextContent('1')
     firstRender.unmount()
 
@@ -57,5 +57,24 @@ describe('商品购物链路', () => {
     )
 
     expect(screen.getByTestId('cart-count')).toHaveTextContent('1')
+  })
+
+  it('购物车数量达到规格演示库存后禁止继续增加', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter initialEntries={['/products/salmon-portion']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    for (let index = 1; index < 18; index += 1) {
+      await user.click(screen.getByRole('button', { name: '增加数量' }))
+    }
+    await user.click(screen.getByRole('button', { name: /^加入购物车/ }))
+    await user.click(within(screen.getByRole('navigation')).getByRole('link', { name: /购物车/ }))
+
+    expect(screen.getByText('500g 标准装 · 演示商品')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '增加冰鲜三文鱼中段数量' })).toBeDisabled()
+    expect(screen.getByTestId('order-total')).toHaveTextContent('¥4824')
   })
 })

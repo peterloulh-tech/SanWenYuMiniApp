@@ -3,12 +3,13 @@ import {
   demoGiftCards,
   demoOrders,
   demoTransactions,
+  products,
 } from '../data/mockData'
 import { GIFT_CARD_RETURN_POLICY } from '../domain/giftCard'
 import { requireCentAmount } from '../domain/money'
 
 export const DEMO_SESSION_STORAGE_KEY = 'enterprise-miniapp-gift-card:demo-session'
-export const DEMO_SESSION_SCHEMA_VERSION = 2
+export const DEMO_SESSION_SCHEMA_VERSION = 3
 
 function clone(value) {
   return JSON.parse(JSON.stringify(value))
@@ -41,6 +42,38 @@ function hasValidGiftCardPolicy(card) {
     && deductionAmountCents === amountCents - expectedRefundCents
 }
 
+function isValidCartItem(item) {
+  const product = products.find((candidate) => candidate.id === item?.productId)
+  const spec = product?.specs.find((candidate) => candidate.id === item?.selectedSpecId)
+
+  return Boolean(product && spec)
+    && item.isDemo === true
+    && typeof item.id === 'string'
+    && typeof item.productId === 'string'
+    && item.productId.length > 0
+    && typeof item.selectedSpecId === 'string'
+    && item.selectedSpecId.length > 0
+    && item.id === `${item.productId}:${item.selectedSpecId}`
+    && item.name === product.name
+    && item.tone === product.tone
+    && item.specLabel === spec.label
+    && item.unit === spec.label
+    && item.price === spec.price
+    && item.stock === spec.stock
+    && Number.isInteger(item.quantity)
+    && item.quantity > 0
+    && item.quantity <= spec.stock
+}
+
+function hasValidCart(cart) {
+  const ids = new Set()
+  return cart.every((item) => {
+    if (ids.has(item?.id) || !isValidCartItem(item)) return false
+    ids.add(item.id)
+    return true
+  })
+}
+
 function isDemoSession(value) {
   const hasCurrentReturnPolicy = value?.giftCards?.every(hasValidGiftCardPolicy)
     && value.giftCards.some((card) => card.status === 'returned')
@@ -52,7 +85,7 @@ function isDemoSession(value) {
   return value?.sessionSchemaVersion === DEMO_SESSION_SCHEMA_VERSION
     && value.dataNature === 'local_demo'
     && Array.isArray(value.cart)
-    && value.cart.every((item) => item.isDemo === true)
+    && hasValidCart(value.cart)
     && Array.isArray(value.giftCards)
     && hasCurrentReturnPolicy
     && Number.isFinite(value.balance)

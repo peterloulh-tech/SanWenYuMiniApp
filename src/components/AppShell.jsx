@@ -1,5 +1,6 @@
 import { FishSymbol, Gift, Home, LayoutGrid, ShieldCheck, ShoppingBag, UserRound } from 'lucide-react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { useEffect } from 'react'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useDemo } from '../store/DemoContext'
 
 const navigation = [
@@ -12,6 +13,11 @@ const navigation = [
 
 export default function AppShell() {
   const { cartCount } = useDemo()
+  const { pathname } = useLocation()
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
+  }, [pathname])
 
   return (
     <div className="app-stage">

@@ -17,7 +17,13 @@ export default function ProductsPage() {
 
       <div className="category-tabs" role="group" aria-label="商品分类">
         {categories.map((category) => (
-          <button key={category} type="button" className={activeCategory === category ? 'is-active' : ''} onClick={() => setActiveCategory(category)}>
+          <button
+            key={category}
+            type="button"
+            className={activeCategory === category ? 'is-active' : ''}
+            aria-pressed={activeCategory === category}
+            onClick={() => setActiveCategory(category)}
+          >
             {category}
           </button>
         ))}
@@ -32,7 +38,8 @@ export default function ProductsPage() {
               <small>{product.category}</small>
               <h2>{product.name}</h2>
               <p>{product.description}</p>
-              <strong>¥{product.price} <em>演示价</em></strong>
+              <strong>¥{product.price} <em>起 · 演示价</em></strong>
+              <span className="product-row-meta">{product.specs.length} 种规格 · 库存为演示数据</span>
             </div>
             <ArrowRight size={18} aria-hidden="true" />
           </Link>

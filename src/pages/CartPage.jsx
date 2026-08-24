@@ -36,7 +36,7 @@ export default function CartPage() {
                     {item.quantity === 1 ? <Trash2 size={14} /> : <Minus size={14} />}
                   </button>
                   <b>{item.quantity}</b>
-                  <button type="button" aria-label={`增加${item.name}数量`} onClick={() => updateQuantity(item.id, item.quantity + 1)}><Plus size={14} /></button>
+                  <button type="button" aria-label={`增加${item.name}数量`} disabled={Number.isInteger(item.stock) && item.quantity >= item.stock} onClick={() => updateQuantity(item.id, item.quantity + 1)}><Plus size={14} /></button>
                 </div>
               </article>
             ))}

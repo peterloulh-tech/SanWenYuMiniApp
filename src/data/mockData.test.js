@@ -1,5 +1,28 @@
 import { describe, expect, it } from 'vitest'
-import { createDemoLogistics, giftCardOptions } from './mockData'
+import { categories, createDemoLogistics, giftCardOptions, products } from './mockData'
+
+describe('商品演示数据', () => {
+  it('覆盖五个已确认分类且每类都有本地 Mock 商品', () => {
+    expect(categories).toEqual(['全部', '冻品', '烟熏即食', '深加工', '家庭装', '节庆礼盒'])
+
+    for (const category of categories.slice(1)) {
+      expect(products.some((product) => product.category === category)).toBe(true)
+    }
+  })
+
+  it('每个商品都提供可选规格、演示库存与冷链说明', () => {
+    for (const product of products) {
+      expect(product).toMatchObject({
+        isDemo: true,
+        deliveryLabel: expect.stringContaining('演示'),
+        storageLabel: expect.stringContaining('演示'),
+      })
+      expect(product.specs.length).toBeGreaterThan(1)
+      expect(product.specs.every((spec) => spec.price >= 0.01 && Number.isInteger(spec.stock) && spec.stock >= 0)).toBe(true)
+      expect(product.price).toBe(Math.min(...product.specs.map((spec) => spec.price)))
+    }
+  })
+})
 
 describe('礼品卡演示档位', () => {
   it('只提供六个固定整数档位，并单独支持自定义整数入口', () => {
