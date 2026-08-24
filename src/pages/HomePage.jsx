@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import homeReference from '../../projectFiles/ui-reference/01-selected-home-gift-card.png'
+import GiftCardArtwork from '../components/GiftCardArtwork'
 import { products } from '../data/mockData'
 
 export default function HomePage() {
@@ -53,7 +54,7 @@ export default function HomePage() {
           <p>200、500、1000、2000、3000、5000 元</p>
           <strong>支持自定义正整数金额</strong>
         </div>
-        <span className="gift-card-visual" aria-hidden="true" />
+        <GiftCardArtwork className="gift-entry-artwork" />
         <ArrowRight className="gift-entry-arrow" aria-hidden="true" />
       </Link>
 

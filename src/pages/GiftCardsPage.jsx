@@ -1,6 +1,7 @@
 import { ArrowRight, BadgeAlert, Check, CircleDollarSign, Gift, Send } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import GiftCardArtwork from '../components/GiftCardArtwork'
 import { giftCardOptions } from '../data/mockData'
 import { MAX_SAFE_GIFT_CARD_AMOUNT } from '../domain/giftCard'
 import { useDemo } from '../store/DemoContext'
@@ -147,15 +148,15 @@ export default function GiftCardsPage() {
         <div className="owned-cards">
           {filteredCards.map((card) => (
             <Link className={`owned-card owned-card--${card.status}`} to={`/gift-cards/${card.id}`} key={card.id}>
+              <GiftCardArtwork className="owned-card-artwork" />
               <div className="owned-card-top">
                 <span>{statusText[card.status]}</span>
+              </div>
+              <div className="owned-card-value">
+                <strong>¥{card.amount}</strong>
                 <small>{card.id}</small>
               </div>
-              <strong>¥{card.amount}</strong>
-              <div className="owned-card-bottom">
-                <span>不记名礼品卡</span>
-                <ArrowRight size={18} />
-              </div>
+              <ArrowRight className="owned-card-arrow" size={18} aria-hidden="true" />
             </Link>
           ))}
         </div>

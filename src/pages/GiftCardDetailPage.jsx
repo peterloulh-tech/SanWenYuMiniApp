@@ -1,6 +1,7 @@
-import { ArrowLeft, CircleAlert, Gift, RotateCcw, Send, WalletCards } from 'lucide-react'
+import { ArrowLeft, CircleAlert, RotateCcw, Send, WalletCards } from 'lucide-react'
 import { useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
+import GiftCardArtwork from '../components/GiftCardArtwork'
 import { useDemo } from '../store/DemoContext'
 
 const statusText = {
@@ -31,10 +32,12 @@ export default function GiftCardDetailPage() {
       <Link className="back-link" to="/gift-cards"><ArrowLeft size={17} /> 返回礼品卡</Link>
       {notice && <div className="notice-bar" role="status">{notice}</div>}
       <section className={`gift-card-large gift-card-large--${card.status}`}>
-        <div><Gift size={29} /><span>鲑礼直达 · 不记名</span></div>
-        <strong>¥{card.amount}</strong>
-        <p>{card.id}</p>
-        <span>{statusText[card.status]}</span>
+        <GiftCardArtwork className="gift-card-large-artwork" />
+        <span className="gift-card-large-status">{statusText[card.status]}</span>
+        <div className="gift-card-large-value">
+          <strong>¥{card.amount}</strong>
+          <p>{card.id}</p>
+        </div>
       </section>
 
       <section className="card-ledger">

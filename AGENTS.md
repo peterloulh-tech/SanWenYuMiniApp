@@ -22,7 +22,7 @@
 5. 礼品卡不能直接支付商品；商品只展示余额、余额加微信/支付宝补差或全额微信/支付宝，商品退款不得把余额转换为现金。
 6. 未兑入礼品卡退卡统一按卡面值的 90% 预计退款；以后只能经用户明确确认并同步规则、测试和页面后调整，不能由审核人员对单笔申请随意决定。
 7. 小程序最小金额暂定 0.01 元；所有可配置、计算和展示的演示金额不得低于该值，零值只用于未使用的支付构成等必要状态。
-8. 唯一视觉基线是 `projectFiles/ui-reference/01-selected-home-gift-card.png`；项目不保留其他参考图或衍生图。图中业务内容不能覆盖当前需求。
+8. 全局 UI 唯一视觉基线是 `projectFiles/ui-reference/01-selected-home-gift-card.png`；礼品卡卡面唯一素材是 `projectFiles/ui-reference/02-approved-gift-card-face.png`。项目不保留其他参考图或衍生图，图中业务内容不能覆盖当前需求。
 9. 核心状态、金额和关键链路使用轻量 TDD；不做无关重构、批量格式化、提前抽象或未来系统预建设。
 10. 进入 `in_review` 前按变更类型完成验证，并同步 Dashi、`CURRENT_STATE.md` 及受影响文档；具体门禁见 `docs/DEVELOPMENT_WORKFLOW.md`。
 

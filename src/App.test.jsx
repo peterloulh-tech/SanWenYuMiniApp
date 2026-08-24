@@ -69,6 +69,38 @@ describe('应用框架', () => {
     expect(screen.getByText('支持自定义正整数金额')).toBeInTheDocument()
   })
 
+  it('首页、我的礼品卡和礼品卡详情都展示获批的鲑礼直达卡面', () => {
+    const artworkName = '鲑礼直达银色礼品卡卡面'
+    const homeView = render(
+      <MemoryRouter>
+        <App />
+      </MemoryRouter>,
+    )
+
+    const homeEntry = screen.getByRole('link', { name: '进入不记名礼品卡中心' })
+    expect(within(homeEntry).getByRole('img', { name: artworkName })).toBeInTheDocument()
+    homeView.unmount()
+
+    const walletView = render(
+      <MemoryRouter initialEntries={['/gift-cards']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    const ownedSection = screen.getByRole('heading', { name: '我的礼品卡' }).closest('section')
+    expect(within(ownedSection).getAllByRole('img', { name: artworkName })).not.toHaveLength(0)
+    walletView.unmount()
+
+    render(
+      <MemoryRouter initialEntries={['/gift-cards/GC-DEMO-1000']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    const detailCard = screen.getByText('GC-DEMO-1000').closest('section')
+    expect(within(detailCard).getByRole('img', { name: artworkName })).toBeInTheDocument()
+  })
+
   it('首页摄影主视觉保留可访问的标题与选购入口', () => {
     render(
       <MemoryRouter>
