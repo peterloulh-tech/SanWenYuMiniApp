@@ -31,7 +31,7 @@ describe('商品购物链路', () => {
 
     await user.click(screen.getByRole('button', { name: /^加入购物车/ }))
     await user.click(within(screen.getByRole('navigation')).getByRole('link', { name: /购物车/ }))
-    await user.click(screen.getByRole('button', { name: '删除冰鲜三文鱼中段' }))
+    await user.click(screen.getByRole('button', { name: '删除冰鲜三文鱼中段，规格 500g 标准装' }))
 
     expect(screen.getByRole('heading', { name: '购物车还是空的' })).toBeInTheDocument()
   })
@@ -199,6 +199,8 @@ describe('商品购物链路', () => {
     await user.click(within(screen.getByRole('navigation')).getByRole('link', { name: /购物车/ }))
 
     expect(screen.getAllByRole('img', { name: '冰鲜三文鱼中段商品展示图（演示）' })).toHaveLength(2)
+    expect(screen.getByRole('button', { name: '删除冰鲜三文鱼中段，规格 500g 标准装' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '删除冰鲜三文鱼中段，规格 800g 分享装' })).toBeInTheDocument()
 
     await user.click(screen.getByRole('link', { name: /确认订单/ }))
 

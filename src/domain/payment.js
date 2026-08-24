@@ -1,14 +1,16 @@
 import { fromCents, requireCentAmount } from './money'
 
 export function getAvailablePaymentOptions(total, availableBalance) {
-  if (availableBalance >= total) {
+  const totalCents = requireCentAmount(total, '演示订单金额')
+  const availableBalanceCents = Math.max(requireCentAmount(availableBalance, '演示余额'), 0)
+  if (availableBalanceCents >= totalCents) {
     return [
       { id: 'balance', method: 'balance', useBalance: true },
       { id: 'wechat', method: 'wechat', useBalance: false },
       { id: 'alipay', method: 'alipay', useBalance: false },
     ]
   }
-  if (availableBalance > 0) {
+  if (availableBalanceCents > 0) {
     return [
       { id: 'balance-wechat', method: 'wechat', useBalance: true },
       { id: 'balance-alipay', method: 'alipay', useBalance: true },

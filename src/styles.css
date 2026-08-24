@@ -206,7 +206,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .cart-line-copy h2 { margin: 3px 0 6px; padding-right: 48px; font-size: 16px; }
 .cart-line-copy p { margin: 0; color: var(--ink-soft); font-size: 11px; }
 .cart-line-copy strong { display: block; margin-top: 14px; color: var(--salmon-deep); font-size: 18px; }
-.cart-remove { position: absolute; top: 16px; right: 20px; padding: 4px 0; display: flex; align-items: center; gap: 4px; border: 0; background: transparent; color: var(--ink-soft); cursor: pointer; font: inherit; font-size: 10px; }
+.cart-remove { position: absolute; top: 5px; right: 14px; min-width: 44px; min-height: 44px; padding: 0 6px; display: flex; align-items: center; justify-content: center; gap: 4px; border: 0; background: transparent; color: var(--ink-soft); cursor: pointer; font: inherit; font-size: 10px; }
 .cart-remove:hover { color: var(--salmon-deep); }
 .quantity-control { position: absolute; right: 20px; bottom: 16px; }
 .quantity-control button { width: 32px; height: 32px; }

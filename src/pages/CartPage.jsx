@@ -33,7 +33,7 @@ export default function CartPage() {
                   <p>{item.unit} · 演示商品</p>
                   <strong>¥{item.price}</strong>
                 </div>
-                <button className="cart-remove" type="button" aria-label={`删除${item.name}`} onClick={() => updateQuantity(item.id, 0)}>
+                <button className="cart-remove" type="button" aria-label={`删除${item.name}，规格 ${item.unit}`} onClick={() => updateQuantity(item.id, 0)}>
                   <Trash2 size={13} /> 删除
                 </button>
                 <div className="quantity-control">

@@ -14,6 +14,12 @@ describe('商品演示支付拆分', () => {
     ])
   })
 
+  it('支付选项按整数分比较浮点运算后的相等金额', () => {
+    const options = paymentDomain.getAvailablePaymentOptions?.(0.1 + 0.2, 0.3)
+
+    expect(options?.map(({ id }) => id)).toEqual(['balance', 'wechat', 'alipay'])
+  })
+
   it('余额不足且大于零时提供余额补差或全额外部支付', () => {
     const options = paymentDomain.getAvailablePaymentOptions?.(536, 520)
 
