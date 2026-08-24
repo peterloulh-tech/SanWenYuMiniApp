@@ -147,15 +147,17 @@ export default function GiftCardsPage() {
         </div>
         <div className="owned-cards">
           {filteredCards.map((card) => (
-            <Link className={`owned-card owned-card--${card.status}`} to={`/gift-cards/${card.id}`} key={card.id}>
+            <Link
+              aria-label={`${statusText[card.status]}礼品卡，金额 ¥${card.amount}，卡号 ${card.id}，查看详情`}
+              className={`owned-card owned-card--${card.status}`}
+              to={`/gift-cards/${card.id}`}
+              key={card.id}
+            >
               <GiftCardArtwork className="owned-card-artwork" />
-              <div className="owned-card-top">
-                <span>{statusText[card.status]}</span>
-              </div>
               <div className="owned-card-value">
                 <strong>¥{card.amount}</strong>
-                <small>{card.id}</small>
               </div>
+              <small className="owned-card-id">{card.id}</small>
               <ArrowRight className="owned-card-arrow" size={18} aria-hidden="true" />
             </Link>
           ))}

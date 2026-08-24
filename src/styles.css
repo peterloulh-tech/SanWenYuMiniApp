@@ -233,17 +233,11 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .owned-card { aspect-ratio: 1.7; min-height: 0; padding: 18px; position: relative; isolation: isolate; overflow: hidden; border-radius: 12px; color: var(--sea); box-shadow: 0 18px 34px rgba(0,7,15,.3); }
 .owned-card-artwork { position: absolute; z-index: -2; inset: 0; border-radius: inherit; }
 .owned-card::after { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(180deg, rgba(233,239,244,.1), transparent 42%, rgba(230,236,241,.36)); pointer-events: none; }
-.owned-card-top { display: flex; justify-content: flex-end; position: relative; z-index: 1; }
-.owned-card-top span { padding: 5px 8px; border-radius: 99px; background: rgba(3,22,41,.82); color: #f0f5f8; font-size: 9px; }
-.owned-card-value { position: absolute; z-index: 1; right: 18px; bottom: 17px; left: 18px; }
-.owned-card-value strong,
-.owned-card-value small { display: block; }
+.owned-card-value { position: absolute; z-index: 1; top: 30%; left: 7%; }
+.owned-card-value strong { display: block; }
 .owned-card-value strong { color: var(--sea); font-family: inherit; font-size: 36px; font-weight: 800; letter-spacing: -.045em; line-height: 1; text-shadow: 0 1px 0 rgba(255,255,255,.78); }
-.owned-card-value small { margin-top: 7px; color: rgba(3,22,41,.76); font-size: 8px; font-variant-numeric: tabular-nums; font-weight: 650; }
-.owned-card-arrow { position: absolute; z-index: 1; right: 18px; bottom: 17px; color: rgba(3,22,41,.76); }
-.owned-card--transfer_pending .owned-card-top span { background: var(--salmon); color: var(--sea); }
-.owned-card--return_pending .owned-card-top span,
-.owned-card--returned .owned-card-top span { background: rgba(58,67,75,.78); }
+.owned-card-id { position: absolute; z-index: 1; right: 18px; bottom: 17px; color: rgba(3,22,41,.76); font-size: 8px; font-variant-numeric: tabular-nums; font-weight: 650; }
+.owned-card-arrow { position: absolute; z-index: 1; top: 50%; right: 18px; color: rgba(3,22,41,.76); transform: translateY(-50%); }
 .owned-card--redeemed,
 .owned-card--returned { filter: saturate(.62); }
 .gift-rules { margin: 8px 20px 28px; padding: 20px 0 2px; border-top: 1px solid var(--line); }

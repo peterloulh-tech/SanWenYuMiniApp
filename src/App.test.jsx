@@ -56,6 +56,18 @@ describe('应用框架', () => {
     expect(ownedCards.queryByText('GC-DEMO-1000')).not.toBeInTheDocument()
   })
 
+  it('筛选栏已表达状态时列表卡片不重复显示状态', () => {
+    render(
+      <MemoryRouter initialEntries={['/gift-cards']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    const card = screen.getByText('GC-DEMO-1000').closest('a')
+    expect(within(card).queryByText('未兑入')).not.toBeInTheDocument()
+    expect(card).toHaveAccessibleName(/未兑入礼品卡.*¥1000.*GC-DEMO-1000/)
+  })
+
   it('首页保留商品与不记名礼品卡两条核心入口', () => {
     render(
       <MemoryRouter>
