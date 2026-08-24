@@ -1,5 +1,6 @@
 import { Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import ProductThumbnail from '../components/ProductThumbnail'
 import { useDemo } from '../store/DemoContext'
 
 export default function CartPage() {
@@ -25,7 +26,7 @@ export default function CartPage() {
           <div className="cart-lines">
             {cart.map((item) => (
               <article className="cart-line" key={item.id}>
-                <div className={`cart-thumb product-art--${item.tone}`} aria-hidden="true" />
+                <ProductThumbnail className="cart-thumb" product={item} />
                 <div className="cart-line-copy">
                   <h2>{item.name}</h2>
                   <p>{item.unit} · 演示商品</p>

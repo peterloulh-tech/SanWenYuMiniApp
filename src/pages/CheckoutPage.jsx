@@ -1,6 +1,7 @@
 import { ArrowLeft, MapPin, ShieldCheck } from 'lucide-react'
 import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
+import ProductThumbnail from '../components/ProductThumbnail'
 import { splitPayment } from '../domain/payment'
 import { useDemo } from '../store/DemoContext'
 
@@ -42,9 +43,13 @@ export default function CheckoutPage() {
       <section className="checkout-products">
         <h2>企业直营商品</h2>
         {cart.map((item) => (
-          <div key={item.id}>
-            <span>{item.name} × {item.quantity}</span>
-            <strong>¥{item.price * item.quantity}</strong>
+          <div className="checkout-product-line" key={item.id}>
+            <ProductThumbnail className="checkout-product-thumb" product={item} />
+            <div className="checkout-product-copy">
+              <strong>{item.name}</strong>
+              <span>{item.unit} × {item.quantity}</span>
+            </div>
+            <strong className="checkout-product-price">¥{item.price * item.quantity}</strong>
           </div>
         ))}
       </section>

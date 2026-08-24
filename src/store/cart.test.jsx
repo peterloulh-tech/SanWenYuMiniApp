@@ -77,4 +77,24 @@ describe('商品购物链路', () => {
     expect(screen.getByRole('button', { name: '增加冰鲜三文鱼中段数量' })).toBeDisabled()
     expect(screen.getByTestId('order-total')).toHaveTextContent('¥4824')
   })
+
+  it('购物车和确认订单为每个商品规格显示商品缩略图', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter initialEntries={['/products/salmon-portion']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    await user.click(screen.getByRole('button', { name: /^加入购物车/ }))
+    await user.click(screen.getByRole('button', { name: /800g 分享装/ }))
+    await user.click(screen.getByRole('button', { name: /^加入购物车/ }))
+    await user.click(within(screen.getByRole('navigation')).getByRole('link', { name: /购物车/ }))
+
+    expect(screen.getAllByRole('img', { name: '冰鲜三文鱼中段商品展示图（演示）' })).toHaveLength(2)
+
+    await user.click(screen.getByRole('link', { name: /确认订单/ }))
+
+    expect(screen.getAllByRole('img', { name: '冰鲜三文鱼中段商品展示图（演示）' })).toHaveLength(2)
+  })
 })
