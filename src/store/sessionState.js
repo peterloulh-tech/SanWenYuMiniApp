@@ -9,7 +9,7 @@ import { GIFT_CARD_RETURN_POLICY } from '../domain/giftCard'
 import { requireCentAmount } from '../domain/money'
 
 export const DEMO_SESSION_STORAGE_KEY = 'enterprise-miniapp-gift-card:demo-session'
-export const DEMO_SESSION_SCHEMA_VERSION = 3
+export const DEMO_SESSION_SCHEMA_VERSION = 4
 
 function clone(value) {
   return JSON.parse(JSON.stringify(value))
@@ -74,13 +74,77 @@ function hasValidCart(cart) {
   })
 }
 
+function isNonEmptyString(value) {
+  return typeof value === 'string' && value.trim().length > 0
+}
+
+function hasValidPaymentSemantics(order, totalCents, balanceCents, externalCents) {
+  if (balanceCents < 0 || externalCents < 0 || balanceCents + externalCents !== totalCents) return false
+
+  if (order.method === 'balance') {
+    return balanceCents === totalCents
+      && externalCents === 0
+      && order.methodLabel === '余额支付（演示）'
+  }
+
+  const methodName = order.method === 'wechat' ? '微信' : order.method === 'alipay' ? '支付宝' : null
+  if (!methodName || externalCents <= 0) return false
+
+  const expectedLabel = balanceCents > 0
+    ? `余额 + ${methodName}补差（演示）`
+    : `全额${methodName}（演示）`
+  return order.methodLabel === expectedLabel
+}
+
+function hasValidOrderLogistics(order) {
+  const expectedStatus = {
+    '待发货（演示）': '待发货（演示）',
+    '运输中（演示）': '运输中（演示）',
+    '已完成（演示）': '已送达（演示）',
+  }[order.status]
+  const logistics = order.logistics
+
+  return Boolean(expectedStatus)
+    && logistics?.isDemo === true
+    && logistics.carrier === '模拟冷链配送'
+    && logistics.trackingNumber === `DEMO-COLD-${order.id}`
+    && logistics.status === expectedStatus
+    && Array.isArray(logistics.events)
+    && logistics.events.length > 0
+    && logistics.events.every((event) => event.isDemo === true
+      && isNonEmptyString(event.id)
+      && isNonEmptyString(event.label)
+      && isNonEmptyString(event.time))
+}
+
+function hasValidDemoOrder(order) {
+  try {
+    if (order?.isDemo !== true || typeof order.id !== 'string' || !order.id.startsWith('DEMO-')) return false
+    if (!isNonEmptyString(order.createdAt) || !order.createdAt.includes('演示')) return false
+    if (!Array.isArray(order.items) || order.items.length === 0 || !hasValidCart(order.items)) return false
+    if (order.address?.isDemo !== true
+      || !isNonEmptyString(order.address.recipient)
+      || !isNonEmptyString(order.address.phone)
+      || !isNonEmptyString(order.address.detail)) return false
+    if (order.shippingFee !== 0) return false
+
+    const totalCents = requireCentAmount(order.total, '演示订单金额')
+    const balanceCents = requireCentAmount(order.payment?.balance, '订单余额支付金额', { allowZero: true })
+    const externalCents = requireCentAmount(order.payment?.external, '订单外部支付金额', { allowZero: true })
+    const itemTotalCents = order.items.reduce((sum, item) => sum + requireCentAmount(item.price, '订单商品金额') * item.quantity, 0)
+
+    return itemTotalCents === totalCents
+      && hasValidPaymentSemantics(order, totalCents, balanceCents, externalCents)
+      && hasValidOrderLogistics(order)
+  } catch {
+    return false
+  }
+}
+
 function isDemoSession(value) {
   const hasCurrentReturnPolicy = value?.giftCards?.every(hasValidGiftCardPolicy)
     && value.giftCards.some((card) => card.status === 'returned')
-  const hasDemoOrders = value?.orders?.every((order) => order.isDemo === true
-    && order.logistics?.isDemo === true
-    && Array.isArray(order.logistics.events)
-    && order.logistics.events.every((event) => event.isDemo === true))
+  const hasDemoOrders = value?.orders?.every(hasValidDemoOrder)
 
   return value?.sessionSchemaVersion === DEMO_SESSION_SCHEMA_VERSION
     && value.dataNature === 'local_demo'

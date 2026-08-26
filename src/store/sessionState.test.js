@@ -25,7 +25,7 @@ describe('本地演示会话状态', () => {
   it('初始状态包含商城、礼品卡、订单和模拟物流数据', () => {
     const state = createInitialDemoState()
 
-    expect(state.sessionSchemaVersion).toBe(3)
+    expect(state.sessionSchemaVersion).toBe(4)
     expect(state.dataNature).toBe('local_demo')
     expect(state.cart).toEqual([])
     expect(state.balance).toBe(520)
@@ -41,6 +41,12 @@ describe('本地演示会话状态', () => {
       carrier: '模拟冷链配送',
     })
     expect(state.orders[0].logistics.events.length).toBeGreaterThan(0)
+    expect(state.orders[0]).toMatchObject({
+      payment: { balance: 0, external: 158 },
+      shippingFee: 0,
+      address: { isDemo: true },
+      items: [expect.objectContaining({ productId: 'smoked-salmon', isDemo: true })],
+    })
   })
 
   it('保存并恢复同一浏览器会话中的可变演示状态', () => {
@@ -66,7 +72,7 @@ describe('本地演示会话状态', () => {
     })
   })
 
-  it('版本 3 会话中伪造的旧式购物车行也安全回退', () => {
+  it('版本 4 会话中伪造的旧式购物车行也安全回退', () => {
     const invalidState = createInitialDemoState()
     invalidState.cart = [{ id: 'salmon-portion', quantity: 2, isDemo: true }]
     sessionStorage.setItem(DEMO_SESSION_STORAGE_KEY, JSON.stringify(invalidState))
@@ -74,7 +80,7 @@ describe('本地演示会话状态', () => {
     expect(loadDemoSession().cart).toEqual([])
   })
 
-  it('版本 3 会话中的价格或库存必须与当前商品规格一致', () => {
+  it('版本 4 会话中的价格或库存必须与当前商品规格一致', () => {
     const tamperedState = createInitialDemoState()
     tamperedState.cart = [{
       ...createValidCartItem(),
@@ -86,7 +92,7 @@ describe('本地演示会话状态', () => {
     expect(loadDemoSession().cart).toEqual([])
   })
 
-  it('版本 3 会话不得恢复重复的同规格购物车行', () => {
+  it('版本 4 会话不得恢复重复的同规格购物车行', () => {
     const duplicatedState = createInitialDemoState()
     const item = createValidCartItem()
     duplicatedState.cart = [item, { ...item }]
@@ -125,13 +131,68 @@ describe('本地演示会话状态', () => {
     })
   })
 
-  it('规格化购物车不恢复版本 2 的旧商品行', () => {
+  it('会话结构升级后不恢复版本 3 的旧订单结构', () => {
     const staleState = createInitialDemoState()
-    staleState.sessionSchemaVersion = 2
-    staleState.cart = [{ id: 'salmon-portion', quantity: 2, isDemo: true }]
+    staleState.sessionSchemaVersion = 3
+    delete staleState.orders[0].payment
     sessionStorage.setItem(DEMO_SESSION_STORAGE_KEY, JSON.stringify(staleState))
 
-    expect(loadDemoSession().cart).toEqual([])
+    const restored = loadDemoSession()
+    expect(restored).toMatchObject({ sessionSchemaVersion: 4, balance: 520 })
+    expect(restored.orders[0]).toMatchObject({ payment: { balance: 0, external: 158 } })
+  })
+
+  it('支付拆分与订单合计不一致的演示订单不得恢复', () => {
+    const inconsistentState = createInitialDemoState()
+    inconsistentState.balance = 111
+    inconsistentState.orders[0].payment.external = 0.01
+    sessionStorage.setItem(DEMO_SESSION_STORAGE_KEY, JSON.stringify(inconsistentState))
+
+    const restored = loadDemoSession()
+    expect(restored.balance).toBe(520)
+    expect(restored.orders[0].payment).toEqual({ balance: 0, external: 158 })
+  })
+
+  it('演示订单不得恢复负数支付构成', () => {
+    const invalidState = createInitialDemoState()
+    invalidState.balance = 111
+    invalidState.orders[0].payment = { balance: -1, external: 159 }
+    sessionStorage.setItem(DEMO_SESSION_STORAGE_KEY, JSON.stringify(invalidState))
+
+    const restored = loadDemoSession()
+    expect(restored.balance).toBe(520)
+    expect(restored.orders[0].payment).toEqual({ balance: 0, external: 158 })
+  })
+
+  it('支付方式、文案与金额拆分矛盾的演示订单不得恢复', () => {
+    const invalidState = createInitialDemoState()
+    invalidState.balance = 111
+    invalidState.orders[0] = {
+      ...invalidState.orders[0],
+      method: 'balance',
+      methodLabel: '全额微信（演示）',
+    }
+    sessionStorage.setItem(DEMO_SESSION_STORAGE_KEY, JSON.stringify(invalidState))
+
+    const restored = loadDemoSession()
+    expect(restored.balance).toBe(520)
+    expect(restored.orders[0]).toMatchObject({
+      method: 'wechat',
+      methodLabel: '全额微信（演示）',
+    })
+  })
+
+  it('缺少地址或物流展示字段的演示订单不得恢复', () => {
+    const invalidState = createInitialDemoState()
+    invalidState.balance = 111
+    delete invalidState.orders[0].address.recipient
+    delete invalidState.orders[0].logistics.events[0].label
+    sessionStorage.setItem(DEMO_SESSION_STORAGE_KEY, JSON.stringify(invalidState))
+
+    const restored = loadDemoSession()
+    expect(restored.balance).toBe(520)
+    expect(restored.orders[0].address.recipient).toBe('林先生')
+    expect(restored.orders[0].logistics.events[0].label).toBe('商品已出库（演示）')
   })
 
   it('当前策略元数据下的错误退款派生金额不得恢复', () => {

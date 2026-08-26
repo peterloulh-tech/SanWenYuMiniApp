@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { createDemoLogistics } from '../data/mockData'
+import { createDemoLogistics, demoAddress } from '../data/mockData'
 import { createGiftCard, redeemCard, requestCardReturn, transferCard } from '../domain/giftCard'
 import { splitPayment } from '../domain/payment'
 import { loadDemoSession, saveDemoSession } from './sessionState'
@@ -116,12 +116,14 @@ export function DemoProvider({ children }) {
     const order = {
       id: `DEMO-${String(2026082201 + orders.length)}`,
       total,
+      shippingFee: 0,
       status: '待发货（演示）',
       method,
       methodLabel,
       payment,
       createdAt: '刚刚（演示）',
       items: cart.map((item) => ({ ...item })),
+      address: { ...demoAddress },
       logistics: createDemoLogistics(`DEMO-${String(2026082201 + orders.length)}`, '待发货（演示）'),
       isDemo: true,
     }

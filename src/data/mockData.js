@@ -92,6 +92,13 @@ export const demoAccount = {
   isDemo: true,
 }
 
+export const demoAddress = {
+  recipient: '林先生',
+  phone: '138 **** 2026',
+  detail: '上海市浦东新区海岸路 88 号（演示地址）',
+  isDemo: true,
+}
+
 export const giftCardOptions = [
   { id: 'card-200', label: '心意卡', amount: 200, isDemo: true },
   { id: 'card-500', label: '分享卡', amount: 500, isDemo: true },
@@ -160,22 +167,49 @@ export function createDemoLogistics(orderId, status = '运输中（演示）') {
   }
 }
 
+function createDemoOrderItem(productId, specId, quantity = 1) {
+  const product = products.find((item) => item.id === productId)
+  const spec = product.specs.find((item) => item.id === specId)
+
+  return {
+    ...product,
+    id: `${product.id}:${spec.id}`,
+    productId: product.id,
+    selectedSpecId: spec.id,
+    specLabel: spec.label,
+    unit: spec.label,
+    price: spec.price,
+    stock: spec.stock,
+    quantity,
+  }
+}
+
 export const demoOrders = [
   {
     id: 'DEMO-20260818',
     total: 158,
+    shippingFee: 0,
     status: '运输中（演示）',
+    method: 'wechat',
     methodLabel: '全额微信（演示）',
+    payment: { balance: 0, external: 158 },
     createdAt: '2026-08-18（演示）',
+    items: [createDemoOrderItem('smoked-salmon', '200g-standard')],
+    address: demoAddress,
     logistics: createDemoLogistics('DEMO-20260818'),
     isDemo: true,
   },
   {
     id: 'DEMO-20260812',
     total: 268,
+    shippingFee: 0,
     status: '已完成（演示）',
+    method: 'balance',
     methodLabel: '余额支付（演示）',
+    payment: { balance: 268, external: 0 },
     createdAt: '2026-08-12（演示）',
+    items: [createDemoOrderItem('salmon-portion', '500g-standard')],
+    address: demoAddress,
     logistics: createDemoLogistics('DEMO-20260812', '已送达（演示）'),
     isDemo: true,
   },

@@ -143,6 +143,18 @@ describe('商品购物链路', () => {
 
     expect(screen.getByRole('heading', { name: '演示支付完成' })).toBeInTheDocument()
     expect(screen.getByText(/不产生真实扣款/)).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: '支付构成' })).toHaveTextContent('演示余额¥268.00')
+    await user.click(screen.getByRole('link', { name: /查看订单详情/ }))
+
+    expect(screen.getByRole('heading', { name: '订单详情' })).toBeInTheDocument()
+    expect(screen.getByText('DEMO-2026082203 · 刚刚（演示）')).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: '企业直营商品' })).toHaveTextContent('冰鲜三文鱼中段500g 标准装 × 1¥268.00')
+    expect(screen.getByRole('region', { name: '支付构成' })).toHaveTextContent('订单合计¥268.00')
+    expect(screen.getByRole('region', { name: '模拟物流' })).toHaveTextContent('订单已创建，等待模拟发货')
+
+    await user.click(screen.getAllByRole('link', { name: '返回订单列表' })[0])
+    expect(screen.getByRole('link', { name: /查看订单 DEMO-2026082203/ })).toBeInTheDocument()
+    expect(screen.queryByTestId('cart-count')).not.toBeInTheDocument()
   })
 
   it('同一浏览器会话重新挂载后保留购物车状态', async () => {

@@ -2,6 +2,7 @@ import { ArrowLeft, MapPin, ShieldCheck } from 'lucide-react'
 import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import ProductThumbnail from '../components/ProductThumbnail'
+import { demoAddress } from '../data/mockData'
 import { getAvailablePaymentOptions, splitPayment } from '../domain/payment'
 import { useDemo } from '../store/DemoContext'
 
@@ -40,8 +41,8 @@ export default function CheckoutPage() {
       <section className="address-panel">
         <MapPin size={21} />
         <div>
-          <strong>林先生 138 **** 2026</strong>
-          <p>上海市浦东新区海岸路 88 号（演示地址）</p>
+          <strong>{demoAddress.recipient} {demoAddress.phone}</strong>
+          <p>{demoAddress.detail}</p>
         </div>
       </section>
       <section className="checkout-products">

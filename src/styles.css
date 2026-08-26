@@ -342,6 +342,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .result-hero h1 { margin: 16px 0 8px; font-family: Georgia, "Songti SC", serif; font-size: 31px; }
 .result-hero p { margin: 0 auto; max-width: 30ch; color: var(--ink-soft); font-size: 11px; line-height: 1.6; }
 .result-receipt { margin: 4px 20px 16px; padding: 18px; border: 1px solid var(--line); border-radius: 18px 6px 18px 6px; }
+.result-receipt h2 { margin: 0 0 12px; font-size: 16px; letter-spacing: -.02em; }
 .result-receipt > div { min-height: 38px; display: flex; justify-content: space-between; gap: 18px; align-items: center; font-size: 10px; }
 .result-receipt span { color: var(--ink-soft); }
 .result-receipt .receipt-total { margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
@@ -360,7 +361,9 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .account-section { padding: 25px 20px 3px; }
 .account-section-title { display: flex; align-items: end; justify-content: space-between; gap: 15px; margin-bottom: 12px; }
 .account-section-title h2 { margin: 0; font-family: Georgia, "Songti SC", serif; font-size: 21px; }
-.account-section-title span { color: var(--ink-soft); font-size: 9px; }
+.account-section-title span,
+.account-section-title > a { color: var(--ink-soft); font-size: 10px; }
+.account-section-title > a { color: var(--salmon-deep); font-weight: 700; }
 .transaction-list > div { min-height: 60px; display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: center; border-bottom: 1px solid var(--line); }
 .transaction-icon { width: 31px; height: 31px; display: grid; place-items: center; border-radius: 50%; background: #f2ddd4; color: var(--salmon-deep); }
 .transaction-icon.is-income { background: #dce9e2; color: var(--sea); }
@@ -370,13 +373,73 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .transaction-list p small { margin-top: 3px; color: var(--ink-soft); font-size: 8px; }
 .transaction-list > div > b { font-size: 11px; }
 .order-list { display: grid; gap: 8px; }
-.order-list article { padding: 14px; border: 1px solid var(--line); border-radius: 12px 5px 12px 5px; }
-.order-list article > div { display: flex; justify-content: space-between; gap: 12px; font-size: 9px; }
-.order-list article > div span { color: var(--ink-soft); }
-.order-list article > div b { color: var(--salmon-deep); }
-.order-list article > p { margin: 12px 0 6px; color: var(--ink-soft); font-size: 9px; }
-.order-list article > strong { font-size: 16px; }
-.order-list article > strong small { margin-left: 6px; color: var(--ink-soft); font-size: 8px; font-weight: 500; }
+.order-list > a { padding: 14px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); transition: background-color .2s ease, transform .2s ease; }
+.order-list > a:hover { background: var(--surface-strong); }
+.order-list > a:active { transform: scale(.99); }
+.order-list > a > div { display: flex; justify-content: space-between; gap: 12px; font-size: 10px; }
+.order-list > a > div span { color: var(--ink-soft); }
+.order-list > a > div b { color: var(--salmon-deep); }
+.order-list > a > p { margin: 12px 0 6px; color: var(--ink-soft); font-size: 10px; }
+.order-list > a > strong { font-size: 16px; font-variant-numeric: tabular-nums; }
+.order-list > a > strong small { margin-left: 6px; color: var(--ink-soft); font-size: 9px; font-weight: 500; }
+
+.orders-catalog { padding: 12px 20px 8px; display: grid; gap: 12px; }
+.order-card { overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: 0 14px 26px rgba(0,7,14,.2); transition: background-color .2s ease, transform .2s ease; }
+.order-card:hover { background: var(--surface-strong); }
+.order-card:active { transform: scale(.99); }
+.order-card-head { min-height: 42px; padding: 11px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); font-size: 10px; }
+.order-card-head span { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.order-card-head strong { color: var(--salmon-deep); }
+.order-card-product { min-width: 0; padding: 14px; display: grid; grid-template-columns: 64px minmax(0, 1fr) 19px; gap: 12px; align-items: center; }
+.order-card-thumb { width: 64px; height: 72px; border-radius: 8px 8px 4px 4px; }
+.order-card-product > div { min-width: 0; }
+.order-card-product h2 { margin: 0 0 6px; font-size: 14px; line-height: 1.35; }
+.order-card-product p { margin: 0; color: var(--ink-soft); font-size: 11px; line-height: 1.5; }
+.order-card-product > svg { color: var(--ink-soft); }
+.order-card-foot { min-height: 50px; padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; gap: 14px; border-top: 1px solid var(--line); }
+.order-card-foot span { min-width: 0; color: var(--ink-soft); font-size: 9px; line-height: 1.5; }
+.order-card-foot b { flex: 0 0 auto; color: var(--salmon-deep); font-size: 17px; font-variant-numeric: tabular-nums; }
+
+.order-status-hero { min-height: 164px; margin: 0 20px 16px; padding: 22px 18px; display: flex; align-items: center; gap: 15px; border: 1px solid rgba(244,95,75,.22); border-radius: 10px; background: linear-gradient(145deg, #10324f, #071d31); box-shadow: 0 14px 26px rgba(0,7,14,.2); }
+.order-status-hero > svg { width: 54px; height: 54px; padding: 13px; flex: 0 0 auto; border-radius: 50%; background: var(--salmon); color: var(--sea); }
+.order-status-hero span { color: var(--salmon-deep); font-size: 11px; font-weight: 750; }
+.order-status-hero h1 { margin: 5px 0 7px; font-size: 28px; letter-spacing: -.035em; }
+.order-status-hero p { margin: 0; color: var(--ink-soft); font-size: 10px; font-variant-numeric: tabular-nums; }
+.order-detail-section { margin: 12px 20px; padding: 17px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
+.order-detail-heading { margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.order-detail-heading > div { display: flex; align-items: center; gap: 8px; }
+.order-detail-heading svg { color: var(--silver); }
+.order-detail-heading h2 { margin: 0; font-size: 16px; letter-spacing: -.02em; }
+.order-detail-heading > span { color: var(--salmon-deep); font-size: 10px; font-weight: 700; }
+.tracking-meta { padding: 11px 0; display: flex; justify-content: space-between; gap: 12px; border-block: 1px solid var(--line); font-size: 10px; }
+.tracking-meta span { color: var(--ink-soft); }
+.tracking-meta strong { max-width: 58%; text-align: right; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.logistics-timeline { margin: 16px 0 0; padding: 0; list-style: none; }
+.logistics-timeline li { min-height: 60px; padding: 0 0 18px 25px; display: grid; grid-template-columns: 1fr; position: relative; }
+.logistics-timeline li:not(:last-child)::before { content: ""; width: 1px; position: absolute; top: 11px; bottom: -1px; left: 6px; background: var(--line); }
+.logistics-timeline li > span { width: 13px; height: 13px; position: absolute; top: 3px; left: 0; border: 3px solid var(--surface); border-radius: 50%; background: var(--silver); box-shadow: 0 0 0 1px rgba(201,211,220,.42); }
+.logistics-timeline li.is-current > span { background: var(--salmon); box-shadow: 0 0 0 1px var(--salmon); }
+.logistics-timeline strong,
+.logistics-timeline small { display: block; }
+.logistics-timeline strong { font-size: 12px; }
+.logistics-timeline small { margin-top: 5px; color: var(--ink-soft); font-size: 10px; font-variant-numeric: tabular-nums; }
+.order-detail-items { display: grid; }
+.order-detail-item { min-width: 0; padding: 12px 0; display: grid; grid-template-columns: 58px minmax(0, 1fr) auto; align-items: center; gap: 11px; border-top: 1px solid var(--line); }
+.order-detail-thumb { width: 58px; height: 66px; border-radius: 8px 8px 4px 4px; }
+.order-detail-item > div { min-width: 0; }
+.order-detail-item strong,
+.order-detail-item span { display: block; }
+.order-detail-item strong { font-size: 13px; line-height: 1.35; }
+.order-detail-item span { margin-top: 5px; color: var(--ink-soft); font-size: 10px; }
+.order-detail-item > b { color: var(--salmon-deep); font-size: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.order-address > strong { font-size: 12px; }
+.order-address > p { margin: 6px 0 0; color: var(--ink-soft); font-size: 11px; line-height: 1.6; }
+.order-payment > div:not(.order-detail-heading) { min-height: 36px; display: flex; justify-content: space-between; align-items: center; gap: 16px; color: var(--ink-soft); font-size: 10px; }
+.order-payment > div:not(.order-detail-heading) strong { color: var(--ink); font-size: 13px; text-align: right; font-variant-numeric: tabular-nums; }
+.order-payment .order-payment-total { margin-top: 7px; padding-top: 11px; border-top: 1px solid var(--line); }
+.order-payment .order-payment-total strong { color: var(--salmon-deep) !important; font-size: 19px !important; }
+.order-detail-actions { margin: 18px 20px 16px; display: grid; grid-template-columns: 1.15fr 1fr; gap: 9px; }
+.order-detail-actions .cart-shortcut { width: 100%; }
 .return-row { min-height: 70px; padding: 13px 0; display: flex; justify-content: space-between; gap: 12px; align-items: center; border-bottom: 1px solid var(--line); }
 .return-row strong, .return-row span { display: block; }
 .return-row strong { font-size: 10px; }
@@ -399,6 +462,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .cart-page,
 .checkout-page,
 .payment-result-page,
+.orders-page,
+.order-detail-page,
 .gift-cards-page,
 .gift-detail-page,
 .account-page { background: var(--paper); }
@@ -425,7 +490,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .gift-plan,
 .card-actions button,
 .result-receipt,
-.order-list article { border-color: var(--line); background: var(--surface); color: var(--ink); }
+.order-list > a { border-color: var(--line); background: var(--surface); color: var(--ink); }
 
 .category-tabs button.is-active { border-color: var(--salmon); background: var(--salmon); color: var(--sea); }
 .product-list { border-color: var(--line); }
@@ -437,7 +502,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .detail-title > strong,
 .order-total strong,
 .receipt-total strong,
-.order-list article > div b { color: var(--salmon-deep); }
+.order-list > a > div b { color: var(--salmon-deep); }
 .product-row .product-art,
 .cart-thumb { background-color: var(--surface-strong); }
 .detail-art { background-image: url('../projectFiles/ui-reference/01-selected-home-gift-card.png'); background-repeat: no-repeat; background-size: 760px auto; background-position: right -148px; }

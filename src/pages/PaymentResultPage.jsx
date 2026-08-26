@@ -22,18 +22,19 @@ export default function PaymentResultPage() {
         <h1>演示支付完成</h1>
         <p>订单已进入待发货演示状态，不产生真实扣款。</p>
       </section>
-      <section className="result-receipt">
+      <section className="result-receipt" aria-labelledby="result-payment-title">
+        <h2 id="result-payment-title">支付构成</h2>
         <div><span>演示订单号</span><strong>{order.id}</strong></div>
         <div><span>支付方式</span><strong>{order.methodLabel}</strong></div>
         {order.payment && <>
-          <div><span>演示余额</span><strong>¥{order.payment.balance}</strong></div>
-          <div><span>外部渠道演示</span><strong>¥{order.payment.external}</strong></div>
+          <div><span>演示余额</span><strong>¥{order.payment.balance.toFixed(2)}</strong></div>
+          <div><span>外部渠道演示</span><strong>¥{order.payment.external.toFixed(2)}</strong></div>
         </>}
-        <div className="receipt-total"><span>演示合计</span><strong>¥{order.total}</strong></div>
+        <div className="receipt-total"><span>演示合计</span><strong>¥{order.total.toFixed(2)}</strong></div>
       </section>
       <div className="result-warning"><CircleAlert size={18} /> 本页面未调用微信、支付宝或任何真实资金账户。</div>
       <div className="result-actions">
-        <Link className="button button--primary" to="/account"><PackageCheck size={17} /> 查看演示订单</Link>
+        <Link className="button button--primary" to={`/orders/${order.id}`}><PackageCheck size={17} /> 查看订单详情</Link>
         <Link className="cart-shortcut" to="/">返回首页</Link>
       </div>
     </div>

@@ -17,7 +17,7 @@ export default function AccountPage() {
 
       <section className="account-shortcuts">
         <Link to="/gift-cards"><CreditCard size={19} /><span>礼品卡</span></Link>
-        <a href="#orders"><Package size={19} /><span>订单状态</span></a>
+        <Link to="/orders"><Package size={19} /><span>订单状态</span></Link>
         <a href="#returns"><RotateCcw size={19} /><span>退卡进度</span></a>
       </section>
 
@@ -37,14 +37,14 @@ export default function AccountPage() {
       </section>
 
       <section className="account-section" id="orders">
-        <div className="account-section-title"><h2>我的订单</h2><span>状态为演示</span></div>
+        <div className="account-section-title"><h2>我的订单</h2><Link to="/orders">查看全部订单</Link></div>
         <div className="order-list">
           {orders.map((order) => (
-            <article key={order.id}>
+            <Link to={`/orders/${order.id}`} aria-label={`查看订单 ${order.id}，${order.status}`} key={order.id}>
               <div><span>{order.id}</span><b>{order.status}</b></div>
               <p>{order.methodLabel}</p>
-              <strong>¥{order.total} <small>{order.createdAt}</small></strong>
-            </article>
+              <strong>¥{order.total.toFixed(2)} <small>{order.createdAt}</small></strong>
+            </Link>
           ))}
         </div>
       </section>
