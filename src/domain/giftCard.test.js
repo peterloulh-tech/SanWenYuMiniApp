@@ -32,6 +32,7 @@ describe('礼品卡核心规则', () => {
     const card = createGiftCard({ amount: 1000, paymentMethod: 'cash' })
     expect(redeemCard(card)).toMatchObject({ status: 'redeemed', balanceDelta: 1000 })
     expect(() => redeemCard({ ...card, status: 'redeemed' })).toThrow('仅未兑入礼品卡可兑入')
+    expect(() => redeemCard({ ...card, amount: 0.001 })).toThrow('礼品卡面值最多精确到分')
   })
 
   it('转赠与兑入互斥，已兑入卡不可转赠', () => {

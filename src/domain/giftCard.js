@@ -28,11 +28,13 @@ export function createGiftCard({ amount, paymentMethod, paymentChannel = 'wechat
 }
 
 export function redeemCard(card) {
-  if (card.status !== 'unredeemed') throw new Error('仅未兑入礼品卡可兑入')
+  if (!card || card.status !== 'unredeemed') throw new Error('仅未兑入礼品卡可兑入')
+  const amountCents = requireCentAmount(card.amount, '礼品卡面值')
+  if (amountCents < 1) throw new Error('礼品卡面值必须不低于 0.01 元')
   return {
     ...card,
     status: 'redeemed',
-    balanceDelta: card.amount,
+    balanceDelta: fromCents(amountCents),
     reversible: false,
   }
 }

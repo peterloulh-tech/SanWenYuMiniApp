@@ -80,14 +80,17 @@ export function DemoProvider({ children }) {
   const redeemGiftCard = (cardId) => {
     const card = giftCards.find((item) => item.id === cardId)
     const redeemed = redeemCard(card)
-    setGiftCards((current) => current.map((item) => (item.id === cardId ? redeemed : item)))
+    const redeemedAt = '刚刚（演示）'
+    setGiftCards((current) => current.map((item) => (item.id === cardId
+      ? { ...redeemed, redeemedAt }
+      : item)))
     setBalance((current) => current + redeemed.balanceDelta)
     setTransactions((current) => [{
       id: `TX-${current.length + 1}`,
       title: '礼品卡全额兑入',
       amount: redeemed.balanceDelta,
       type: 'income',
-      date: '刚刚（演示）',
+      date: redeemedAt,
       isDemo: true,
     }, ...current])
     setNotice(`已一次性全额兑入 ¥${redeemed.balanceDelta} 演示余额，不可逆`)

@@ -35,10 +35,18 @@ function hasValidGiftCardPolicy(card) {
   if (!isNonEmptyString(card.id)) return false
   if (!['unredeemed', 'transfer_pending', 'redeemed', 'return_pending', 'returned'].includes(card.status)) return false
   if (!Number.isInteger(card.transferCount) || card.transferCount < 0) return false
-  requireCentAmount(card.amount, '礼品卡面值')
-  if (card.paymentChannel !== undefined && !['wechat', 'alipay'].includes(card.paymentChannel)) return false
-  if (card.status !== 'return_pending') return true
   const amountCents = requireCentAmount(card.amount, '礼品卡面值')
+  if (amountCents < 1) return false
+  if (card.paymentChannel !== undefined && !['wechat', 'alipay'].includes(card.paymentChannel)) return false
+  if (card.status === 'redeemed') {
+    if (card.balanceDelta !== undefined
+      && requireCentAmount(card.balanceDelta, '礼品卡兑入余额') !== amountCents) return false
+    if (card.redeemedAt !== undefined
+      && (!isNonEmptyString(card.redeemedAt) || !card.redeemedAt.includes('演示'))) return false
+    if (card.reversible !== undefined && card.reversible !== false) return false
+    return true
+  }
+  if (card.status !== 'return_pending') return true
   const estimatedRefundCents = requireCentAmount(card.estimatedRefund, '预计退款')
   const deductionAmountCents = requireCentAmount(card.deductionAmount, '退卡折损')
   const expectedRefundCents = Math.round(amountCents * GIFT_CARD_RETURN_POLICY.refundRate)
@@ -48,6 +56,7 @@ function hasValidGiftCardPolicy(card) {
     && card.deductionRate === GIFT_CARD_RETURN_POLICY.deductionRate
     && estimatedRefundCents === expectedRefundCents
     && deductionAmountCents === amountCents - expectedRefundCents
+    && card.reviewRequired === true
 }
 
 function isValidCartItem(item) {
@@ -211,7 +220,29 @@ function hasValidDemoOrder(order) {
   }
 }
 
+function hasValidTransactions(transactions) {
+  const ids = new Set()
+  return transactions.every((transaction) => {
+    if (transaction?.isDemo !== true
+      || !isNonEmptyString(transaction.id)
+      || ids.has(transaction.id)
+      || !isNonEmptyString(transaction.title)
+      || !isNonEmptyString(transaction.date)
+      || !['income', 'expense'].includes(transaction.type)) return false
+    const amountCents = requireCentAmount(transaction.amount, '余额明细金额')
+    if (amountCents < 1) return false
+    ids.add(transaction.id)
+    return true
+  })
+}
+
 function isDemoSession(value) {
+  let balanceCents
+  try {
+    balanceCents = requireCentAmount(value?.balance, '演示余额')
+  } catch {
+    return false
+  }
   const hasCurrentReturnPolicy = value?.giftCards?.every(hasValidGiftCardPolicy)
     && value.giftCards.some((card) => card.status === 'returned')
     && hasUniqueGiftCardIds(value.giftCards)
@@ -226,11 +257,11 @@ function isDemoSession(value) {
     && Array.isArray(value.giftCards)
     && hasCurrentReturnPolicy
     && hasGiftCardTransfers
-    && Number.isFinite(value.balance)
+    && balanceCents >= 0
     && Array.isArray(value.orders)
     && hasDemoOrders
     && Array.isArray(value.transactions)
-    && value.transactions.every((transaction) => transaction.isDemo === true)
+    && hasValidTransactions(value.transactions)
 }
 
 export function loadDemoSession(storage = sessionStorage) {

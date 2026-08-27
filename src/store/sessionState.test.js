@@ -90,6 +90,40 @@ describe('本地演示会话状态', () => {
     })
   })
 
+  it('会话中的负数或超过分精度余额不得恢复', () => {
+    const negativeBalance = createInitialDemoState()
+    negativeBalance.balance = -1
+    sessionStorage.setItem(DEMO_SESSION_STORAGE_KEY, JSON.stringify(negativeBalance))
+    expect(loadDemoSession().balance).toBe(520)
+
+    const preciseBalance = createInitialDemoState()
+    preciseBalance.balance = 520.001
+    sessionStorage.setItem(DEMO_SESSION_STORAGE_KEY, JSON.stringify(preciseBalance))
+    expect(loadDemoSession().balance).toBe(520)
+  })
+
+  it('兑入礼品卡的余额明细元数据必须保持演示金额一致', () => {
+    const invalidState = createInitialDemoState()
+    invalidState.balance = 1520
+    invalidState.giftCards[0] = {
+      ...invalidState.giftCards[0],
+      status: 'redeemed',
+      balanceDelta: 1,
+      redeemedAt: '刚刚（演示）',
+    }
+    invalidState.transactions = [{
+      id: 'TX-REDEEMED',
+      title: '礼品卡全额兑入',
+      amount: 1,
+      type: 'income',
+      date: '刚刚（演示）',
+      isDemo: true,
+    }, ...invalidState.transactions]
+    sessionStorage.setItem(DEMO_SESSION_STORAGE_KEY, JSON.stringify(invalidState))
+
+    expect(loadDemoSession().balance).toBe(520)
+  })
+
   it('版本 5 会话中伪造的旧式购物车行也安全回退', () => {
     const invalidState = createInitialDemoState()
     invalidState.cart = [{ id: 'salmon-portion', quantity: 2, isDemo: true }]
