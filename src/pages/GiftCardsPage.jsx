@@ -253,6 +253,7 @@ export default function GiftCardsPage() {
             <h2>我的礼品卡</h2>
             <p>状态与关联账户均为演示数据</p>
           </div>
+          <Link to="/gift-card-transfers">查看转赠记录 <ArrowRight size={15} /></Link>
         </div>
         <div className="owned-card-filters" aria-label="礼品卡状态筛选">
           {cardFilters.map((filter) => {

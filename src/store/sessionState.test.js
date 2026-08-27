@@ -25,7 +25,7 @@ describe('本地演示会话状态', () => {
   it('初始状态包含商城、礼品卡、订单和模拟物流数据', () => {
     const state = createInitialDemoState()
 
-    expect(state.sessionSchemaVersion).toBe(4)
+    expect(state.sessionSchemaVersion).toBe(5)
     expect(state.dataNature).toBe('local_demo')
     expect(state.cart).toEqual([])
     expect(state.balance).toBe(520)
@@ -35,6 +35,18 @@ describe('本地演示会话状态', () => {
       status: 'returned',
       isDemo: true,
     }))
+    expect(state.giftCardTransfers.map((transfer) => transfer.result)).toEqual([
+      'pending',
+      'claimed',
+      'revoked',
+    ])
+    expect(state.giftCardTransfers[0]).toMatchObject({
+      cardId: 'GC-DEMO-0200',
+      recipientAccount: '演示账户 A',
+      result: 'pending',
+      resultAt: null,
+      isDemo: true,
+    })
     expect(state.orders.every((order) => order.isDemo)).toBe(true)
     expect(state.orders[0].logistics).toMatchObject({
       isDemo: true,
@@ -55,10 +67,12 @@ describe('本地演示会话状态', () => {
     const spec = product.specs[0]
     state.cart = [createValidCartItem(product, spec)]
     state.balance = 252
+    state.giftCardTransfers[0].initiatedAt = '刚刚（演示）'
 
     saveDemoSession(state)
 
-    expect(loadDemoSession()).toMatchObject({
+    const restored = loadDemoSession()
+    expect(restored).toMatchObject({
       dataNature: 'local_demo',
       cart: [{
         id: 'salmon-portion:500g-standard',
@@ -70,9 +84,13 @@ describe('本地演示会话状态', () => {
       }],
       balance: 252,
     })
+    expect(restored.giftCardTransfers.find((transfer) => transfer.result === 'pending')).toMatchObject({
+      cardId: 'GC-DEMO-0200',
+      initiatedAt: '刚刚（演示）',
+    })
   })
 
-  it('版本 4 会话中伪造的旧式购物车行也安全回退', () => {
+  it('版本 5 会话中伪造的旧式购物车行也安全回退', () => {
     const invalidState = createInitialDemoState()
     invalidState.cart = [{ id: 'salmon-portion', quantity: 2, isDemo: true }]
     sessionStorage.setItem(DEMO_SESSION_STORAGE_KEY, JSON.stringify(invalidState))
@@ -80,7 +98,7 @@ describe('本地演示会话状态', () => {
     expect(loadDemoSession().cart).toEqual([])
   })
 
-  it('版本 4 会话中的价格或库存必须与当前商品规格一致', () => {
+  it('版本 5 会话中的价格或库存必须与当前商品规格一致', () => {
     const tamperedState = createInitialDemoState()
     tamperedState.cart = [{
       ...createValidCartItem(),
@@ -92,7 +110,7 @@ describe('本地演示会话状态', () => {
     expect(loadDemoSession().cart).toEqual([])
   })
 
-  it('版本 4 会话不得恢复重复的同规格购物车行', () => {
+  it('版本 5 会话不得恢复重复的同规格购物车行', () => {
     const duplicatedState = createInitialDemoState()
     const item = createValidCartItem()
     duplicatedState.cart = [item, { ...item }]
@@ -131,15 +149,19 @@ describe('本地演示会话状态', () => {
     })
   })
 
-  it('会话结构升级后不恢复版本 3 的旧订单结构', () => {
+  it('会话结构升级后不恢复版本 4 的旧状态', () => {
     const staleState = createInitialDemoState()
-    staleState.sessionSchemaVersion = 3
-    delete staleState.orders[0].payment
+    staleState.sessionSchemaVersion = 4
+    delete staleState.giftCardTransfers
     sessionStorage.setItem(DEMO_SESSION_STORAGE_KEY, JSON.stringify(staleState))
 
     const restored = loadDemoSession()
-    expect(restored).toMatchObject({ sessionSchemaVersion: 4, balance: 520 })
-    expect(restored.orders[0]).toMatchObject({ payment: { balance: 0, external: 158 } })
+    expect(restored).toMatchObject({ sessionSchemaVersion: 5, balance: 520 })
+    expect(restored.giftCardTransfers.map((transfer) => transfer.result)).toEqual([
+      'pending',
+      'claimed',
+      'revoked',
+    ])
   })
 
   it('支付拆分与订单合计不一致的演示订单不得恢复', () => {
@@ -224,6 +246,84 @@ describe('本地演示会话状态', () => {
     const restored = loadDemoSession()
     expect(restored.balance).toBe(520)
     expect(restored.giftCards[0].paymentChannel).toBeUndefined()
+  })
+
+  it('不恢复缺少待领取记录的转赠中礼品卡', () => {
+    const invalidState = createInitialDemoState()
+    invalidState.balance = 111
+    invalidState.giftCardTransfers = invalidState.giftCardTransfers.filter((transfer) => transfer.result !== 'pending')
+    sessionStorage.setItem(DEMO_SESSION_STORAGE_KEY, JSON.stringify(invalidState))
+
+    const restored = loadDemoSession()
+    expect(restored.balance).toBe(520)
+    expect(restored.giftCardTransfers.some((transfer) => transfer.result === 'pending')).toBe(true)
+  })
+
+  it('不恢复与卡片金额不一致的转赠记录', () => {
+    const invalidState = createInitialDemoState()
+    invalidState.balance = 111
+    invalidState.giftCardTransfers[0].cardAmount = 0.01
+    sessionStorage.setItem(DEMO_SESSION_STORAGE_KEY, JSON.stringify(invalidState))
+
+    const restored = loadDemoSession()
+    expect(restored.balance).toBe(520)
+    expect(restored.giftCardTransfers[0].cardAmount).toBe(200)
+  })
+
+  it('不恢复被替换为其他账户的演示转赠双方', () => {
+    const invalidState = createInitialDemoState()
+    invalidState.balance = 111
+    invalidState.giftCardTransfers[1].senderAccount = '伪造发起方'
+    invalidState.giftCardTransfers[1].recipientAccount = '伪造收礼方'
+    sessionStorage.setItem(DEMO_SESSION_STORAGE_KEY, JSON.stringify(invalidState))
+
+    const restored = loadDemoSession()
+    expect(restored.balance).toBe(520)
+    expect(restored.giftCardTransfers[0]).toMatchObject({
+      senderAccount: '当前演示账户',
+      recipientAccount: '演示账户 A',
+    })
+  })
+
+  it('不恢复重复卡号或虚增转赠次数的会话', () => {
+    const duplicatedCardState = createInitialDemoState()
+    duplicatedCardState.balance = 111
+    duplicatedCardState.giftCards.find((card) => card.id === 'GC-DEMO-0300').id = 'GC-DEMO-1000'
+    sessionStorage.setItem(DEMO_SESSION_STORAGE_KEY, JSON.stringify(duplicatedCardState))
+    expect(loadDemoSession().balance).toBe(520)
+
+    const inflatedCountState = createInitialDemoState()
+    inflatedCountState.balance = 111
+    inflatedCountState.giftCards[0].transferCount = 99
+    sessionStorage.setItem(DEMO_SESSION_STORAGE_KEY, JSON.stringify(inflatedCountState))
+    expect(loadDemoSession().balance).toBe(520)
+  })
+
+  it('不恢复与最新结束记录矛盾的卡片归属或结果', () => {
+    const forgedAccountState = createInitialDemoState()
+    forgedAccountState.balance = 111
+    forgedAccountState.giftCards.find((card) => card.id === 'GC-DEMO-0500').associatedAccount = '伪造账户'
+    sessionStorage.setItem(DEMO_SESSION_STORAGE_KEY, JSON.stringify(forgedAccountState))
+    expect(loadDemoSession().balance).toBe(520)
+
+    const forgedResultState = createInitialDemoState()
+    forgedResultState.balance = 111
+    forgedResultState.giftCardTransfers.find((transfer) => transfer.cardId === 'GC-DEMO-0500').result = 'revoked'
+    sessionStorage.setItem(DEMO_SESSION_STORAGE_KEY, JSON.stringify(forgedResultState))
+    expect(loadDemoSession().balance).toBe(520)
+  })
+
+  it('已领取或已撤回记录必须包含演示结果时间', () => {
+    const invalidState = createInitialDemoState()
+    invalidState.balance = 111
+    const claimedTransfer = invalidState.giftCardTransfers.find((transfer) => transfer.result === 'claimed')
+    claimedTransfer.resultAt = null
+    sessionStorage.setItem(DEMO_SESSION_STORAGE_KEY, JSON.stringify(invalidState))
+
+    const restored = loadDemoSession()
+    expect(restored.balance).toBe(520)
+    expect(restored.giftCardTransfers.find((transfer) => transfer.result === 'claimed').resultAt)
+      .toContain('演示')
   })
 
   it('浏览器拒绝写入时保留内存演示而不抛错', () => {

@@ -1,6 +1,13 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { createDemoLogistics, demoAddress } from '../data/mockData'
-import { createGiftCard, redeemCard, requestCardReturn, transferCard } from '../domain/giftCard'
+import { createDemoLogistics, demoAddress, demoTransferAccounts } from '../data/mockData'
+import {
+  claimGiftCardTransfer,
+  createGiftCard,
+  createGiftCardTransfer,
+  redeemCard,
+  requestCardReturn,
+  revokeGiftCardTransfer,
+} from '../domain/giftCard'
 import { splitPayment } from '../domain/payment'
 import { loadDemoSession, saveDemoSession } from './sessionState'
 
@@ -10,6 +17,7 @@ export function DemoProvider({ children }) {
   const [initialState] = useState(loadDemoSession)
   const [cart, setCart] = useState(initialState.cart)
   const [giftCards, setGiftCards] = useState(initialState.giftCards)
+  const [giftCardTransfers, setGiftCardTransfers] = useState(initialState.giftCardTransfers)
   const [balance, setBalance] = useState(initialState.balance)
   const [notice, setNotice] = useState('')
   const [orders, setOrders] = useState(initialState.orders)
@@ -21,11 +29,12 @@ export function DemoProvider({ children }) {
       dataNature: 'local_demo',
       cart,
       giftCards,
+      giftCardTransfers,
       balance,
       orders,
       transactions,
     })
-  }, [balance, cart, giftCards, orders, transactions])
+  }, [balance, cart, giftCards, giftCardTransfers, orders, transactions])
 
   const addToCart = (product, quantity = 1) => {
     setCart((current) => {
@@ -85,17 +94,37 @@ export function DemoProvider({ children }) {
   }
 
   const transferGiftCard = (cardId) => {
-    setGiftCards((current) => current.map((item) => (item.id === cardId ? transferCard(item) : item)))
-    setNotice('已生成演示转赠状态；转赠中不可同时兑入')
+    const card = giftCards.find((item) => item.id === cardId)
+    const next = createGiftCardTransfer(card, {
+      id: `GCT-NEW-${giftCardTransfers.length + 1}`,
+      senderAccount: demoTransferAccounts.sender,
+      recipientAccount: demoTransferAccounts.recipient,
+      initiatedAt: '刚刚（演示）',
+    })
+    setGiftCards((current) => current.map((item) => (item.id === cardId ? next.card : item)))
+    setGiftCardTransfers((current) => [next.transfer, ...current])
+    setNotice('已发起平台内转赠演示，待领取期间不可兑入或退卡')
+    return next.transfer
   }
 
   const claimGiftCard = (cardId) => {
-    setGiftCards((current) => current.map((item) => (item.id === cardId && item.status === 'transfer_pending' ? {
-      ...item,
-      status: 'unredeemed',
-      associatedAccount: '演示账户 A',
-    } : item)))
-    setNotice('演示账户 A 已领取礼品卡，当前仍为未兑入状态')
+    const card = giftCards.find((item) => item.id === cardId)
+    const transfer = giftCardTransfers.find((item) => item.cardId === cardId && item.result === 'pending')
+    const next = claimGiftCardTransfer(card, transfer, '刚刚（演示）')
+    setGiftCards((current) => current.map((item) => (item.id === cardId ? next.card : item)))
+    setGiftCardTransfers((current) => current.map((item) => (item.id === transfer.id ? next.transfer : item)))
+    setNotice(`${demoTransferAccounts.recipient} 已领取礼品卡，当前仍为未兑入状态`)
+    return next.transfer
+  }
+
+  const revokeGiftCard = (cardId) => {
+    const card = giftCards.find((item) => item.id === cardId)
+    const transfer = giftCardTransfers.find((item) => item.cardId === cardId && item.result === 'pending')
+    const next = revokeGiftCardTransfer(card, transfer, '刚刚（演示）')
+    setGiftCards((current) => current.map((item) => (item.id === cardId ? next.card : item)))
+    setGiftCardTransfers((current) => current.map((item) => (item.id === transfer.id ? next.transfer : item)))
+    setNotice('已撤回转赠演示，礼品卡恢复为未兑入')
+    return next.transfer
   }
 
   const returnGiftCard = (cardId) => {
@@ -154,6 +183,7 @@ export function DemoProvider({ children }) {
     cartCount: cart.reduce((sum, item) => sum + item.quantity, 0),
     cartTotal: cart.reduce((sum, item) => sum + item.price * item.quantity, 0),
     giftCards,
+    giftCardTransfers,
     balance,
     notice,
     orders,
@@ -165,10 +195,11 @@ export function DemoProvider({ children }) {
     redeemGiftCard,
     transferGiftCard,
     claimGiftCard,
+    revokeGiftCard,
     returnGiftCard,
     completeDemoOrder,
     finalizeDemoOrder,
-  }), [balance, cart, giftCards, notice, orders, transactions])
+  }), [balance, cart, giftCards, giftCardTransfers, notice, orders, transactions])
 
   return <DemoContext.Provider value={value}>{children}</DemoContext.Provider>
 }

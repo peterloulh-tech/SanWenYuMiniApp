@@ -46,6 +46,72 @@ export function transferCard(card) {
   }
 }
 
+function requireMatchingPendingTransfer(card, transfer, actionMessage) {
+  if (card.id !== transfer.cardId) throw new Error('转赠记录与礼品卡不匹配')
+  if (card.status !== 'transfer_pending' || transfer.result !== 'pending') {
+    throw new Error(actionMessage)
+  }
+}
+
+export function createGiftCardTransfer(card, {
+  id,
+  senderAccount,
+  recipientAccount,
+  initiatedAt,
+}) {
+  const pendingCard = transferCard(card)
+  return {
+    card: {
+      ...pendingCard,
+      associatedAccount: `等待${recipientAccount} 领取`,
+    },
+    transfer: {
+      id,
+      cardId: card.id,
+      cardAmount: card.amount,
+      senderAccount,
+      recipientAccount,
+      result: 'pending',
+      initiatedAt,
+      resultAt: null,
+      originalAssociatedAccount: card.associatedAccount,
+      isDemo: true,
+    },
+  }
+}
+
+export function claimGiftCardTransfer(card, transfer, resultAt) {
+  requireMatchingPendingTransfer(card, transfer, '仅待领取转赠可确认领取')
+  return {
+    card: {
+      ...card,
+      status: 'unredeemed',
+      associatedAccount: transfer.recipientAccount,
+    },
+    transfer: {
+      ...transfer,
+      result: 'claimed',
+      resultAt,
+    },
+  }
+}
+
+export function revokeGiftCardTransfer(card, transfer, resultAt) {
+  requireMatchingPendingTransfer(card, transfer, '仅待领取转赠可撤回')
+  return {
+    card: {
+      ...card,
+      status: 'unredeemed',
+      associatedAccount: transfer.originalAssociatedAccount,
+    },
+    transfer: {
+      ...transfer,
+      result: 'revoked',
+      resultAt,
+    },
+  }
+}
+
 export function requestCardReturn(card) {
   if (card.status !== 'unredeemed') throw new Error('仅未兑入礼品卡可申请退卡')
   const amountCents = requireCentAmount(card.amount, '礼品卡面值')

@@ -266,6 +266,7 @@ describe('应用框架', () => {
   it('礼品卡筛选无结果时给出对应空态和返回选购入口', async () => {
     const state = createInitialDemoState()
     state.giftCards = state.giftCards.filter((card) => card.status !== 'transfer_pending')
+    state.giftCardTransfers = state.giftCardTransfers.filter((transfer) => transfer.result !== 'pending')
     sessionStorage.setItem(DEMO_SESSION_STORAGE_KEY, JSON.stringify(state))
 
     const user = userEvent.setup()

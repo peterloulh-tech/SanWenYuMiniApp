@@ -86,8 +86,13 @@ export const products = [
 
 export const categories = ['全部', '冻品', '烟熏即食', '深加工', '家庭装', '节庆礼盒']
 
+export const demoTransferAccounts = {
+  sender: '当前演示账户',
+  recipient: '演示账户 A',
+}
+
 export const demoAccount = {
-  name: '演示账户 A',
+  name: demoTransferAccounts.sender,
   balance: 520,
   isDemo: true,
 }
@@ -110,8 +115,8 @@ export const giftCardOptions = [
 
 export const demoGiftCards = [
   { id: 'GC-DEMO-1000', amount: 1000, status: 'unredeemed', anonymous: true, transferCount: 0, associatedAccount: null, isDemo: true },
-  { id: 'GC-DEMO-0500', amount: 500, status: 'redeemed', anonymous: true, transferCount: 1, associatedAccount: '演示账户 A', isDemo: true },
-  { id: 'GC-DEMO-0200', amount: 200, status: 'transfer_pending', anonymous: true, transferCount: 2, associatedAccount: '等待演示领取', isDemo: true },
+  { id: 'GC-DEMO-0500', amount: 500, status: 'redeemed', anonymous: true, transferCount: 1, associatedAccount: demoTransferAccounts.recipient, isDemo: true },
+  { id: 'GC-DEMO-0200', amount: 200, status: 'transfer_pending', anonymous: true, transferCount: 1, associatedAccount: `等待${demoTransferAccounts.recipient} 领取`, isDemo: true },
   {
     id: 'GC-DEMO-0300',
     amount: 300,
@@ -136,6 +141,45 @@ export const demoGiftCards = [
     associatedAccount: null,
     invalidReason: '已完成退卡终态演示',
     returnedAt: '2026-08-10（演示）',
+    isDemo: true,
+  },
+]
+
+export const demoGiftCardTransfers = [
+  {
+    id: 'GCT-DEMO-PENDING',
+    cardId: 'GC-DEMO-0200',
+    cardAmount: 200,
+    senderAccount: demoTransferAccounts.sender,
+    recipientAccount: demoTransferAccounts.recipient,
+    result: 'pending',
+    initiatedAt: '2026-08-26 18:00（演示）',
+    resultAt: null,
+    originalAssociatedAccount: null,
+    isDemo: true,
+  },
+  {
+    id: 'GCT-DEMO-CLAIMED',
+    cardId: 'GC-DEMO-0500',
+    cardAmount: 500,
+    senderAccount: demoTransferAccounts.sender,
+    recipientAccount: demoTransferAccounts.recipient,
+    result: 'claimed',
+    initiatedAt: '2026-08-20 10:00（演示）',
+    resultAt: '2026-08-20 10:08（演示）',
+    originalAssociatedAccount: null,
+    isDemo: true,
+  },
+  {
+    id: 'GCT-DEMO-REVOKED',
+    cardId: 'GC-DEMO-RETURNED',
+    cardAmount: 200,
+    senderAccount: demoTransferAccounts.sender,
+    recipientAccount: demoTransferAccounts.recipient,
+    result: 'revoked',
+    initiatedAt: '2026-08-09 15:30（演示）',
+    resultAt: '2026-08-09 15:35（演示）',
+    originalAssociatedAccount: null,
     isDemo: true,
   },
 ]

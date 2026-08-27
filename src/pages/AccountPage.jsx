@@ -1,5 +1,6 @@
 import { ArrowDownLeft, ArrowUpRight, CreditCard, Package, RotateCcw } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { demoAccount } from '../data/mockData'
 import { useDemo } from '../store/DemoContext'
 
 export default function AccountPage() {
@@ -10,7 +11,7 @@ export default function AccountPage() {
     <div className="page account-page">
       <header className="account-hero">
         <span className="demo-pill">演示账户与余额</span>
-        <p>晚上好，演示账户 A</p>
+        <p>晚上好，{demoAccount.name}</p>
         <h1>¥{balance}</h1>
         <small>商城可用演示余额 · 不代表真实资金</small>
       </header>

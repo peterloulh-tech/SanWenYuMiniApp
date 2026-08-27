@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import {
+  claimGiftCardTransfer,
   createGiftCard,
+  createGiftCardTransfer,
   redeemCard,
   requestCardReturn,
+  revokeGiftCardTransfer,
   transferCard,
 } from './giftCard'
 
@@ -36,6 +39,107 @@ describe('礼品卡核心规则', () => {
     expect(transferCard(card)).toMatchObject({ status: 'transfer_pending', transferCount: 1 })
     expect(() => redeemCard({ ...card, status: 'transfer_pending' })).toThrow('仅未兑入礼品卡可兑入')
     expect(() => transferCard({ ...card, status: 'redeemed' })).toThrow('仅未兑入礼品卡可转赠')
+  })
+
+  it('发起转赠后生成待领取记录并冻结礼品卡', () => {
+    const card = {
+      ...createGiftCard({ amount: 500, paymentMethod: 'cash' }),
+      id: 'GC-TRANSFER-0500',
+      associatedAccount: '当前演示账户',
+    }
+
+    expect(createGiftCardTransfer(card, {
+      id: 'GCT-1',
+      senderAccount: '当前演示账户',
+      recipientAccount: '演示账户 A',
+      initiatedAt: '刚刚（演示）',
+    })).toEqual({
+      card: {
+        ...card,
+        status: 'transfer_pending',
+        transferCount: 1,
+        associatedAccount: '等待演示账户 A 领取',
+      },
+      transfer: {
+        id: 'GCT-1',
+        cardId: 'GC-TRANSFER-0500',
+        cardAmount: 500,
+        senderAccount: '当前演示账户',
+        recipientAccount: '演示账户 A',
+        result: 'pending',
+        initiatedAt: '刚刚（演示）',
+        resultAt: null,
+        originalAssociatedAccount: '当前演示账户',
+        isDemo: true,
+      },
+    })
+  })
+
+  it('待领取转赠只能被领取一次', () => {
+    const pendingCard = {
+      id: 'GC-TRANSFER-0200',
+      amount: 200,
+      status: 'transfer_pending',
+      anonymous: true,
+      transferCount: 2,
+      associatedAccount: '等待演示账户 A 领取',
+      isDemo: true,
+    }
+    const pendingTransfer = {
+      id: 'GCT-2',
+      cardId: pendingCard.id,
+      cardAmount: 200,
+      senderAccount: '当前演示账户',
+      recipientAccount: '演示账户 A',
+      result: 'pending',
+      initiatedAt: '2026-08-27 12:00（演示）',
+      resultAt: null,
+      originalAssociatedAccount: null,
+      isDemo: true,
+    }
+
+    const claimed = claimGiftCardTransfer(pendingCard, pendingTransfer, '2026-08-27 12:05（演示）')
+    expect(claimed).toEqual({
+      card: { ...pendingCard, status: 'unredeemed', associatedAccount: '演示账户 A' },
+      transfer: { ...pendingTransfer, result: 'claimed', resultAt: '2026-08-27 12:05（演示）' },
+    })
+    expect(() => claimGiftCardTransfer(claimed.card, claimed.transfer, '稍后（演示）'))
+      .toThrow('仅待领取转赠可确认领取')
+  })
+
+  it('撤回待领取转赠时还原发起前关联账户', () => {
+    const pendingCard = {
+      id: 'GC-TRANSFER-1000',
+      amount: 1000,
+      status: 'transfer_pending',
+      associatedAccount: '等待演示账户 A 领取',
+      isDemo: true,
+    }
+    const pendingTransfer = {
+      id: 'GCT-3',
+      cardId: pendingCard.id,
+      cardAmount: 1000,
+      senderAccount: '当前演示账户',
+      recipientAccount: '演示账户 A',
+      result: 'pending',
+      initiatedAt: '刚刚（演示）',
+      resultAt: null,
+      originalAssociatedAccount: '当前演示账户',
+      isDemo: true,
+    }
+
+    const revoked = revokeGiftCardTransfer(pendingCard, pendingTransfer, '刚刚（演示）')
+    expect(revoked).toEqual({
+      card: { ...pendingCard, status: 'unredeemed', associatedAccount: '当前演示账户' },
+      transfer: { ...pendingTransfer, result: 'revoked', resultAt: '刚刚（演示）' },
+    })
+    expect(() => revokeGiftCardTransfer(revoked.card, revoked.transfer, '稍后（演示）'))
+      .toThrow('仅待领取转赠可撤回')
+    expect(() => revokeGiftCardTransfer(
+      { ...pendingCard, id: '其他卡' },
+      pendingTransfer,
+      '刚刚（演示）',
+    )).toThrow('转赠记录与礼品卡不匹配')
   })
 
   it('仅未兑入卡可按卡面值 90% 申请人工退卡', () => {

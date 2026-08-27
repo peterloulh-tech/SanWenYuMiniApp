@@ -4,6 +4,10 @@ import HomePage from './pages/HomePage'
 import CartPage from './pages/CartPage'
 import CheckoutPage from './pages/CheckoutPage'
 import GiftCardDetailPage from './pages/GiftCardDetailPage'
+import GiftCardClaimPage from './pages/GiftCardClaimPage'
+import GiftCardSharePage from './pages/GiftCardSharePage'
+import GiftCardTransferPage from './pages/GiftCardTransferPage'
+import GiftCardTransfersPage from './pages/GiftCardTransfersPage'
 import GiftCardsPage from './pages/GiftCardsPage'
 import ProductDetailPage from './pages/ProductDetailPage'
 import ProductsPage from './pages/ProductsPage'
@@ -32,6 +36,10 @@ export default function App() {
           <Route path="products" element={<ProductsPage />} />
           <Route path="products/:productId" element={<ProductDetailPage />} />
           <Route path="gift-cards" element={<GiftCardsPage />} />
+          <Route path="gift-card-transfers" element={<GiftCardTransfersPage />} />
+          <Route path="gift-cards/:cardId/transfer" element={<GiftCardTransferPage />} />
+          <Route path="gift-cards/:cardId/share" element={<GiftCardSharePage />} />
+          <Route path="gift-cards/:cardId/claim" element={<GiftCardClaimPage />} />
           <Route path="gift-cards/:cardId" element={<GiftCardDetailPage />} />
           <Route path="cart" element={<CartPage />} />
           <Route path="checkout" element={<CheckoutPage />} />

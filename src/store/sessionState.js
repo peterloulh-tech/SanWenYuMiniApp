@@ -1,7 +1,9 @@
 import {
   demoAccount,
   demoGiftCards,
+  demoGiftCardTransfers,
   demoOrders,
+  demoTransferAccounts,
   demoTransactions,
   products,
 } from '../data/mockData'
@@ -9,7 +11,7 @@ import { GIFT_CARD_RETURN_POLICY } from '../domain/giftCard'
 import { requireCentAmount } from '../domain/money'
 
 export const DEMO_SESSION_STORAGE_KEY = 'enterprise-miniapp-gift-card:demo-session'
-export const DEMO_SESSION_SCHEMA_VERSION = 4
+export const DEMO_SESSION_SCHEMA_VERSION = 5
 
 function clone(value) {
   return JSON.parse(JSON.stringify(value))
@@ -21,6 +23,7 @@ export function createInitialDemoState() {
     dataNature: 'local_demo',
     cart: [],
     giftCards: demoGiftCards,
+    giftCardTransfers: demoGiftCardTransfers,
     balance: demoAccount.balance,
     orders: demoOrders,
     transactions: demoTransactions,
@@ -29,6 +32,10 @@ export function createInitialDemoState() {
 
 function hasValidGiftCardPolicy(card) {
   if (card.isDemo !== true) return false
+  if (!isNonEmptyString(card.id)) return false
+  if (!['unredeemed', 'transfer_pending', 'redeemed', 'return_pending', 'returned'].includes(card.status)) return false
+  if (!Number.isInteger(card.transferCount) || card.transferCount < 0) return false
+  requireCentAmount(card.amount, '礼品卡面值')
   if (card.paymentChannel !== undefined && !['wechat', 'alipay'].includes(card.paymentChannel)) return false
   if (card.status !== 'return_pending') return true
   const amountCents = requireCentAmount(card.amount, '礼品卡面值')
@@ -77,6 +84,68 @@ function hasValidCart(cart) {
 
 function isNonEmptyString(value) {
   return typeof value === 'string' && value.trim().length > 0
+}
+
+function hasUniqueGiftCardIds(giftCards) {
+  const ids = new Set()
+  return giftCards.every((card) => {
+    if (ids.has(card.id)) return false
+    ids.add(card.id)
+    return true
+  })
+}
+
+function hasValidGiftCardTransfers(giftCards, transfers) {
+  if (!Array.isArray(transfers)) return false
+  const transferIds = new Set()
+  const pendingCardIds = new Set()
+  const recordCounts = new Map()
+  const latestTransfers = new Map()
+
+  for (const transfer of transfers) {
+    const card = giftCards.find((candidate) => candidate.id === transfer?.cardId)
+    if (!card
+      || transfer.isDemo !== true
+      || !isNonEmptyString(transfer.id)
+      || transferIds.has(transfer.id)
+      || transfer.cardAmount !== card.amount
+      || transfer.senderAccount !== demoTransferAccounts.sender
+      || transfer.recipientAccount !== demoTransferAccounts.recipient
+      || !isNonEmptyString(transfer.initiatedAt)
+      || !transfer.initiatedAt.includes('演示')
+      || !['pending', 'claimed', 'revoked'].includes(transfer.result)
+      || ![null, demoTransferAccounts.sender, demoTransferAccounts.recipient]
+        .includes(transfer.originalAssociatedAccount)) {
+      return false
+    }
+
+    requireCentAmount(transfer.cardAmount, '转赠礼品卡面值')
+    transferIds.add(transfer.id)
+    recordCounts.set(card.id, (recordCounts.get(card.id) || 0) + 1)
+    if (!latestTransfers.has(card.id)) latestTransfers.set(card.id, transfer)
+
+    if (transfer.result === 'pending') {
+      if (transfer.resultAt !== null
+        || pendingCardIds.has(card.id)
+        || card.status !== 'transfer_pending'
+        || card.associatedAccount !== `等待${transfer.recipientAccount} 领取`) return false
+      pendingCardIds.add(card.id)
+    } else if (!isNonEmptyString(transfer.resultAt) || !transfer.resultAt.includes('演示')) {
+      return false
+    }
+  }
+
+  return giftCards.every((card) => {
+    const latestTransfer = latestTransfers.get(card.id)
+    if ((card.status === 'transfer_pending') !== pendingCardIds.has(card.id)
+      || card.transferCount !== (recordCounts.get(card.id) || 0)) return false
+    if (!latestTransfer || latestTransfer.result === 'pending') return true
+
+    const expectedAccount = latestTransfer.result === 'claimed'
+      ? latestTransfer.recipientAccount
+      : latestTransfer.originalAssociatedAccount
+    return card.associatedAccount === expectedAccount
+  })
 }
 
 function hasValidPaymentSemantics(order, totalCents, balanceCents, externalCents) {
@@ -145,6 +214,9 @@ function hasValidDemoOrder(order) {
 function isDemoSession(value) {
   const hasCurrentReturnPolicy = value?.giftCards?.every(hasValidGiftCardPolicy)
     && value.giftCards.some((card) => card.status === 'returned')
+    && hasUniqueGiftCardIds(value.giftCards)
+  const hasGiftCardTransfers = Array.isArray(value?.giftCards)
+    && hasValidGiftCardTransfers(value.giftCards, value.giftCardTransfers)
   const hasDemoOrders = value?.orders?.every(hasValidDemoOrder)
 
   return value?.sessionSchemaVersion === DEMO_SESSION_SCHEMA_VERSION
@@ -153,6 +225,7 @@ function isDemoSession(value) {
     && hasValidCart(value.cart)
     && Array.isArray(value.giftCards)
     && hasCurrentReturnPolicy
+    && hasGiftCardTransfers
     && Number.isFinite(value.balance)
     && Array.isArray(value.orders)
     && hasDemoOrders
