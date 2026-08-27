@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import App from './App'
+import { DEMO_SESSION_STORAGE_KEY, createInitialDemoState } from './store/sessionState'
 
 describe('应用框架', () => {
   it('展示五栏主导航和演示数据标识', () => {
@@ -154,7 +155,7 @@ describe('应用框架', () => {
     ])
   })
 
-  it('固定大额档位与自定义正整数都只生成一张礼品卡', async () => {
+  it('先选固定面值和外部渠道，再一次生成一张礼品卡', async () => {
     const user = userEvent.setup()
     render(
       <MemoryRouter initialEntries={['/gift-cards']}>
@@ -162,31 +163,71 @@ describe('应用框架', () => {
       </MemoryRouter>,
     )
 
-    const fixedOption = screen.getByText('¥5000').closest('article')
-    await user.click(within(fixedOption).getByRole('button', { name: '演示现金购买' }))
-    const fixedSuccess = screen.getByRole('dialog', { name: '购买成功' })
+    expect(screen.getAllByRole('button', { name: /选择 ¥/ })).toHaveLength(6)
+    expect(screen.getByRole('button', { name: '演示微信购买 ¥500' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: '选择 ¥5000' }))
+    await user.click(screen.getByRole('radio', { name: '支付宝' }))
+    await user.click(screen.getByRole('button', { name: '演示支付宝购买 ¥5000' }))
+
+    const fixedSuccess = screen.getByRole('dialog', { name: '购买成功（演示）' })
     expect(fixedSuccess).toHaveTextContent('¥5000')
-    expect(fixedSuccess).toHaveTextContent('鲜味已备好，开始您的海鲜大餐吧。')
+    expect(fixedSuccess).toHaveTextContent('已通过支付宝演示支付生成 1 张礼品卡')
+    expect(fixedSuccess).toHaveTextContent('GC-NEW-6')
     await user.click(within(fixedSuccess).getByRole('button', { name: '继续选购' }))
+
+    const ownedSection = screen.getByRole('heading', { name: '我的礼品卡' }).closest('section')
+    expect(within(ownedSection).getByRole('button', { name: '未兑入 2 张' })).toBeInTheDocument()
+    expect(within(ownedSection).getAllByText('¥5000')).toHaveLength(1)
+  })
+
+  it('自定义金额验证通过后复用单一购买动作', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter initialEntries={['/gift-cards']}>
+        <App />
+      </MemoryRouter>,
+    )
 
     const customInput = screen.getByLabelText('自定义金额（元）')
     await user.type(customInput, '12.5')
-    await user.click(screen.getByRole('button', { name: '演示现金购买自定义卡' }))
+    await user.click(screen.getByRole('button', { name: /演示微信购买/ }))
     expect(screen.getByRole('alert')).toHaveTextContent('请输入大于 0 的整数金额')
 
     await user.clear(customInput)
     await user.type(customInput, '9999999999999999')
-    await user.click(screen.getByRole('button', { name: '演示现金购买自定义卡' }))
+    await user.click(screen.getByRole('button', { name: /演示微信购买/ }))
     expect(screen.getByRole('alert')).toHaveTextContent('金额超出演示安全范围')
 
     await user.clear(customInput)
     await user.type(customInput, '1234')
-    await user.click(screen.getByRole('button', { name: '演示现金购买自定义卡' }))
-    const customSuccess = screen.getByRole('dialog', { name: '购买成功' })
+    expect(screen.getByText('已选：¥1234 · 单张礼品卡')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: '演示微信购买 ¥1234' }))
+
+    const customSuccess = screen.getByRole('dialog', { name: '购买成功（演示）' })
     expect(customSuccess).toHaveTextContent('¥1234')
     await user.click(within(customSuccess).getByRole('button', { name: '查看我的礼品卡' }))
 
     const ownedSection = screen.getByRole('heading', { name: '我的礼品卡' }).closest('section')
     expect(within(ownedSection).getAllByText('¥1234')).toHaveLength(1)
+  })
+
+  it('礼品卡筛选无结果时给出对应空态和返回选购入口', async () => {
+    const state = createInitialDemoState()
+    state.giftCards = state.giftCards.filter((card) => card.status !== 'transfer_pending')
+    sessionStorage.setItem(DEMO_SESSION_STORAGE_KEY, JSON.stringify(state))
+
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter initialEntries={['/gift-cards']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    const ownedSection = screen.getByRole('heading', { name: '我的礼品卡' }).closest('section')
+    await user.click(within(ownedSection).getByRole('button', { name: '转赠 0 张' }))
+
+    expect(within(ownedSection).getByText('暂无转赠中的礼品卡')).toBeInTheDocument()
+    expect(within(ownedSection).getByRole('button', { name: '返回选择礼品卡' })).toBeInTheDocument()
   })
 })

@@ -8,19 +8,21 @@ export const GIFT_CARD_RETURN_POLICY = Object.freeze({
 
 export const MAX_SAFE_GIFT_CARD_AMOUNT = Math.floor(Number.MAX_SAFE_INTEGER / 100)
 
-export function createGiftCard({ amount, paymentMethod }) {
+export function createGiftCard({ amount, paymentMethod, paymentChannel = 'wechat' }) {
   if (!Number.isInteger(amount) || amount <= 0) throw new Error('礼品卡面值必须是正整数')
   if (!Number.isSafeInteger(amount) || amount > MAX_SAFE_GIFT_CARD_AMOUNT) {
     throw new Error('礼品卡面值超出演示安全金额范围')
   }
   const amountCents = requireCentAmount(amount, '礼品卡面值')
   if (paymentMethod !== 'cash') throw new Error('礼品卡只能现金单独购买')
+  if (!['wechat', 'alipay'].includes(paymentChannel)) throw new Error('请选择微信或支付宝演示支付')
   return {
     amount: fromCents(amountCents),
     status: 'unredeemed',
     anonymous: true,
     transferCount: 0,
     associatedAccount: null,
+    paymentChannel,
     isDemo: true,
   }
 }

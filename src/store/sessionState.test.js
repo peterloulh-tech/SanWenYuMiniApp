@@ -215,6 +215,17 @@ describe('本地演示会话状态', () => {
     })
   })
 
+  it('篡改为余额购卡渠道的礼品卡不得从会话恢复', () => {
+    const invalidState = createInitialDemoState()
+    invalidState.balance = 111
+    invalidState.giftCards[0].paymentChannel = 'balance'
+    sessionStorage.setItem(DEMO_SESSION_STORAGE_KEY, JSON.stringify(invalidState))
+
+    const restored = loadDemoSession()
+    expect(restored.balance).toBe(520)
+    expect(restored.giftCards[0].paymentChannel).toBeUndefined()
+  })
+
   it('浏览器拒绝写入时保留内存演示而不抛错', () => {
     const unavailableStorage = {
       setItem() {

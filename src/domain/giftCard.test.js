@@ -11,16 +11,18 @@ describe('礼品卡核心规则', () => {
     expect([200, 500, 1000, 2000, 3000, 5000].map((amount) => (
       createGiftCard({ amount, paymentMethod: 'cash' }).amount
     ))).toEqual([200, 500, 1000, 2000, 3000, 5000])
-    expect(createGiftCard({ amount: 1234, paymentMethod: 'cash' })).toMatchObject({
+    expect(createGiftCard({ amount: 1234, paymentMethod: 'cash', paymentChannel: 'wechat' })).toMatchObject({
       amount: 1234,
       status: 'unredeemed',
       anonymous: true,
+      paymentChannel: 'wechat',
     })
     expect(() => createGiftCard({ amount: 0.01, paymentMethod: 'cash' })).toThrow('礼品卡面值必须是正整数')
     expect(() => createGiftCard({ amount: 200.5, paymentMethod: 'cash' })).toThrow('礼品卡面值必须是正整数')
     expect(() => createGiftCard({ amount: 0, paymentMethod: 'cash' })).toThrow('礼品卡面值必须是正整数')
     expect(() => createGiftCard({ amount: 10000000000000000, paymentMethod: 'cash' })).toThrow('礼品卡面值超出演示安全金额范围')
-    expect(() => createGiftCard({ amount: 500, paymentMethod: 'balance' })).toThrow('礼品卡只能现金单独购买')
+    expect(() => createGiftCard({ amount: 500, paymentMethod: 'balance', paymentChannel: 'wechat' })).toThrow('礼品卡只能现金单独购买')
+    expect(() => createGiftCard({ amount: 500, paymentMethod: 'cash', paymentChannel: 'balance' })).toThrow('请选择微信或支付宝演示支付')
   })
 
   it('未兑入卡只能一次性全额兑入且兑入后不可逆', () => {

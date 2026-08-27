@@ -29,6 +29,7 @@ export function createInitialDemoState() {
 
 function hasValidGiftCardPolicy(card) {
   if (card.isDemo !== true) return false
+  if (card.paymentChannel !== undefined && !['wechat', 'alipay'].includes(card.paymentChannel)) return false
   if (card.status !== 'return_pending') return true
   const amountCents = requireCentAmount(card.amount, '礼品卡面值')
   const estimatedRefundCents = requireCentAmount(card.estimatedRefund, '预计退款')

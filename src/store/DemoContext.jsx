@@ -55,11 +55,12 @@ export function DemoProvider({ children }) {
 
   const clearCart = () => setCart([])
 
-  const purchaseGiftCard = (amount, label = '自定义礼品卡') => {
+  const purchaseGiftCard = (amount, label = '自定义礼品卡', paymentChannel = 'wechat') => {
     const purchased = {
       ...createGiftCard({
         amount,
         paymentMethod: 'cash',
+        paymentChannel,
       }),
       id: `GC-NEW-${giftCards.length + 1}`,
     }

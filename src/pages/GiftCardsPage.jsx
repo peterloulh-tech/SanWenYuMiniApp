@@ -21,12 +21,35 @@ const cardFilters = [
   { id: 'return', label: '退卡', statuses: ['return_pending', 'returned'] },
 ]
 
+const paymentChannels = [
+  { id: 'wechat', label: '微信' },
+  { id: 'alipay', label: '支付宝' },
+]
+
+const emptyStateText = {
+  unredeemed: '暂无未兑入礼品卡',
+  redeemed: '暂无已兑入礼品卡',
+  transfer: '暂无转赠中的礼品卡',
+  return: '暂无退卡记录',
+}
+
+function validateCustomAmount(value) {
+  const amount = Number(value)
+  if (!Number.isInteger(amount) || amount <= 0) return '请输入大于 0 的整数金额'
+  if (!Number.isSafeInteger(amount) || amount > MAX_SAFE_GIFT_CARD_AMOUNT) return '金额超出演示安全范围'
+  return ''
+}
+
 export default function GiftCardsPage() {
   const { giftCards, notice, purchaseGiftCard } = useDemo()
+  const [selectionMode, setSelectionMode] = useState('fixed')
+  const [selectedAmount, setSelectedAmount] = useState(500)
   const [customAmount, setCustomAmount] = useState('')
   const [customError, setCustomError] = useState('')
+  const [paymentChannel, setPaymentChannel] = useState('wechat')
   const [activeFilter, setActiveFilter] = useState('unredeemed')
   const [purchaseSuccess, setPurchaseSuccess] = useState(null)
+  const purchaseSectionRef = useRef(null)
   const ownedSectionRef = useRef(null)
   const closeSuccessRef = useRef(null)
 
@@ -34,6 +57,16 @@ export default function GiftCardsPage() {
   const filteredCards = useMemo(() => giftCards.filter(
     (card) => activeFilterConfig.statuses.includes(card.status),
   ), [activeFilterConfig.statuses, giftCards])
+  const customNumber = Number(customAmount)
+  const hasValidCustomAmount = customAmount !== ''
+    && Number.isInteger(customNumber)
+    && customNumber > 0
+    && Number.isSafeInteger(customNumber)
+    && customNumber <= MAX_SAFE_GIFT_CARD_AMOUNT
+  const purchaseAmount = selectionMode === 'custom'
+    ? (hasValidCustomAmount ? customNumber : null)
+    : selectedAmount
+  const channelLabel = paymentChannels.find((channel) => channel.id === paymentChannel).label
 
   useEffect(() => {
     if (!purchaseSuccess) return undefined
@@ -46,25 +79,27 @@ export default function GiftCardsPage() {
   }, [purchaseSuccess])
 
   const completePurchase = (amount, label) => {
-    const purchased = purchaseGiftCard(amount, label)
+    const purchased = purchaseGiftCard(amount, label, paymentChannel)
     setActiveFilter('unredeemed')
     setPurchaseSuccess(purchased)
     return purchased
   }
 
-  const purchaseCustomGiftCard = () => {
-    const amount = Number(customAmount)
-    if (!Number.isInteger(amount) || amount <= 0) {
-      setCustomError('请输入大于 0 的整数金额')
+  const purchaseSelectedGiftCard = () => {
+    if (selectionMode === 'custom') {
+      const validationError = validateCustomAmount(customAmount)
+      if (validationError) {
+        setCustomError(validationError)
+        return
+      }
+      completePurchase(customNumber, '自定义礼品卡')
+      setCustomAmount('')
+      setCustomError('')
       return
     }
-    if (!Number.isSafeInteger(amount) || amount > MAX_SAFE_GIFT_CARD_AMOUNT) {
-      setCustomError('金额超出演示安全范围')
-      return
-    }
-    completePurchase(amount, '自定义礼品卡')
-    setCustomAmount('')
-    setCustomError('')
+
+    const selectedOption = giftCardOptions.find((option) => option.amount === selectedAmount)
+    completePurchase(selectedAmount, selectedOption.label)
   }
 
   return (
@@ -80,32 +115,41 @@ export default function GiftCardsPage() {
 
       {notice && <div className="notice-bar" role="status">{notice}</div>}
 
-      <section className="gift-section">
+      <section className="gift-section" ref={purchaseSectionRef}>
         <div className="section-heading">
           <div>
             <h2>选择礼品卡</h2>
             <p>购买不进入商品购物车，不可用余额</p>
           </div>
         </div>
-        <div className="plan-grid">
+        <div className="gift-purchase-panel">
+          <div className="gift-amount-grid" aria-label="固定礼品卡面值">
           {giftCardOptions.map((option) => (
-            <article className="gift-plan" key={option.id}>
-              <div>
-                <small>{option.label}</small>
-                <strong>¥{option.amount}</strong>
-                <p>单张不记名礼品卡</p>
-              </div>
-              <button type="button" onClick={() => completePurchase(option.amount, option.label)}>演示现金购买</button>
-            </article>
+            <button
+              aria-label={`选择 ¥${option.amount}`}
+              aria-pressed={selectionMode === 'fixed' && selectedAmount === option.amount}
+              className={selectionMode === 'fixed' && selectedAmount === option.amount ? 'is-active' : ''}
+              key={option.id}
+              type="button"
+              onClick={() => {
+                setSelectionMode('fixed')
+                setSelectedAmount(option.amount)
+                setCustomAmount('')
+                setCustomError('')
+              }}
+            >
+              <small>{option.label}</small>
+              <strong>¥{option.amount}</strong>
+            </button>
           ))}
-          <article className="gift-plan gift-plan--custom">
-            <div>
-              <small>自定义礼品卡</small>
-              <strong>自定义整数</strong>
-              <p>请输入大于 0 的整数金额</p>
-            </div>
+          </div>
+
+          <div className={`gift-custom-amount${selectionMode === 'custom' ? ' is-active' : ''}`}>
             <label htmlFor="custom-gift-card-amount">自定义金额（元）</label>
+            <p>支持大于 0 的安全正整数金额</p>
             <input
+              aria-invalid={customError ? 'true' : 'false'}
+              aria-describedby={customError ? 'custom-gift-card-error' : undefined}
               id="custom-gift-card-amount"
               inputMode="numeric"
               max={MAX_SAFE_GIFT_CARD_AMOUNT}
@@ -113,11 +157,44 @@ export default function GiftCardsPage() {
               step="1"
               type="number"
               value={customAmount}
-              onChange={(event) => setCustomAmount(event.target.value)}
+              onChange={(event) => {
+                setSelectionMode('custom')
+                setCustomAmount(event.target.value)
+                setCustomError('')
+              }}
             />
-            {customError && <p className="field-error" role="alert">{customError}</p>}
-            <button type="button" onClick={purchaseCustomGiftCard}>演示现金购买自定义卡</button>
-          </article>
+            {customError && <p className="field-error" id="custom-gift-card-error" role="alert">{customError}</p>}
+          </div>
+
+          <div className="gift-purchase-summary">
+            <p className="gift-selected-amount">
+              {purchaseAmount ? `已选：¥${purchaseAmount} · 单张礼品卡` : '请输入有效的正整数金额'}
+            </p>
+            <fieldset className="gift-payment-channels">
+              <legend>演示支付渠道</legend>
+              <div>
+                {paymentChannels.map((channel) => (
+                  <label className={paymentChannel === channel.id ? 'is-active' : ''} key={channel.id}>
+                    <input
+                      checked={paymentChannel === channel.id}
+                      name="gift-card-payment-channel"
+                      type="radio"
+                      value={channel.id}
+                      onChange={() => setPaymentChannel(channel.id)}
+                    />
+                    <span>{channel.label}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <ul className="gift-purchase-boundaries">
+              <li>购买不进入商品购物车</li>
+              <li>不可使用余额或其他礼品卡</li>
+            </ul>
+            <button className="button button--primary gift-purchase-button" type="button" onClick={purchaseSelectedGiftCard}>
+              {`演示${channelLabel}购买${purchaseAmount ? ` ¥${purchaseAmount}` : ''}`}
+            </button>
+          </div>
         </div>
       </section>
 
@@ -146,7 +223,7 @@ export default function GiftCardsPage() {
           })}
         </div>
         <div className="owned-cards">
-          {filteredCards.map((card) => (
+          {filteredCards.length ? filteredCards.map((card) => (
             <Link
               aria-label={`${statusText[card.status]}礼品卡，金额 ¥${card.amount}，卡号 ${card.id}，查看详情`}
               className={`owned-card owned-card--${card.status}`}
@@ -160,7 +237,17 @@ export default function GiftCardsPage() {
               <small className="owned-card-id">{card.id}</small>
               <ArrowRight className="owned-card-arrow" size={18} aria-hidden="true" />
             </Link>
-          ))}
+          )) : (
+            <div className="owned-cards-empty">
+              <Gift size={24} aria-hidden="true" />
+              <strong>{emptyStateText[activeFilter]}</strong>
+              <p>当前筛选没有对应的本地演示卡片。</p>
+              <button
+                type="button"
+                onClick={() => purchaseSectionRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })}
+              >返回选择礼品卡</button>
+            </div>
+          )}
         </div>
       </section>
 
@@ -180,9 +267,11 @@ export default function GiftCardsPage() {
             role="dialog"
           >
             <span className="success-dialog-icon" aria-hidden="true"><Check /></span>
-            <h2 id="gift-purchase-success-title">购买成功</h2>
+            <h2 id="gift-purchase-success-title">购买成功（演示）</h2>
             <p className="success-dialog-amount">礼品卡金额 <strong>¥{purchaseSuccess.amount}</strong></p>
-            <p>鲜味已备好，开始您的海鲜大餐吧。</p>
+            <p>已通过{paymentChannels.find((channel) => channel.id === purchaseSuccess.paymentChannel)?.label}演示支付生成 1 张礼品卡</p>
+            <p className="success-dialog-card-id">卡号：{purchaseSuccess.id}</p>
+            <p>鲜味已备好，把选择留给收礼的人。</p>
             <div>
               <button ref={closeSuccessRef} type="button" onClick={() => setPurchaseSuccess(null)}>继续选购</button>
               <button
