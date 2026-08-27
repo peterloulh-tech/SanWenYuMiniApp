@@ -40,6 +40,10 @@ function validateCustomAmount(value) {
   return ''
 }
 
+function longAmountClass(amount) {
+  return String(amount).length > 7 ? ' is-long-amount' : ''
+}
+
 export default function GiftCardsPage() {
   const { giftCards, notice, purchaseGiftCard } = useDemo()
   const [selectionMode, setSelectionMode] = useState('fixed')
@@ -49,8 +53,12 @@ export default function GiftCardsPage() {
   const [paymentChannel, setPaymentChannel] = useState('wechat')
   const [activeFilter, setActiveFilter] = useState('unredeemed')
   const [purchaseSuccess, setPurchaseSuccess] = useState(null)
+  const pageContentRef = useRef(null)
   const purchaseSectionRef = useRef(null)
   const ownedSectionRef = useRef(null)
+  const purchaseDialogRef = useRef(null)
+  const purchaseTriggerRef = useRef(null)
+  const focusDestinationRef = useRef('trigger')
   const closeSuccessRef = useRef(null)
 
   const activeFilterConfig = cardFilters.find((filter) => filter.id === activeFilter)
@@ -70,13 +78,52 @@ export default function GiftCardsPage() {
 
   useEffect(() => {
     if (!purchaseSuccess) return undefined
-    closeSuccessRef.current?.focus()
-    const closeOnEscape = (event) => {
-      if (event.key === 'Escape') setPurchaseSuccess(null)
+    const pageContent = pageContentRef.current
+    if (pageContent) {
+      pageContent.inert = true
+      pageContent.setAttribute('aria-hidden', 'true')
     }
-    document.addEventListener('keydown', closeOnEscape)
-    return () => document.removeEventListener('keydown', closeOnEscape)
+    closeSuccessRef.current?.focus()
+    const keepFocusInDialog = (event) => {
+      if (event.key === 'Escape') {
+        focusDestinationRef.current = 'trigger'
+        setPurchaseSuccess(null)
+        return
+      }
+      if (event.key !== 'Tab') return
+
+      const dialogButtons = [...(purchaseDialogRef.current?.querySelectorAll('button') || [])]
+      const firstButton = dialogButtons[0]
+      const lastButton = dialogButtons.at(-1)
+      if (event.shiftKey && document.activeElement === firstButton) {
+        event.preventDefault()
+        lastButton?.focus()
+      } else if (!event.shiftKey && document.activeElement === lastButton) {
+        event.preventDefault()
+        firstButton?.focus()
+      }
+    }
+    document.addEventListener('keydown', keepFocusInDialog)
+    return () => {
+      document.removeEventListener('keydown', keepFocusInDialog)
+      if (pageContent) {
+        pageContent.inert = false
+        pageContent.removeAttribute('aria-hidden')
+      }
+      if (focusDestinationRef.current === 'wallet') {
+        ownedSectionRef.current?.focus({ preventScroll: true })
+        ownedSectionRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+      } else {
+        purchaseTriggerRef.current?.focus()
+      }
+      focusDestinationRef.current = 'trigger'
+    }
   }, [purchaseSuccess])
+
+  const closePurchaseDialog = (focusDestination = 'trigger') => {
+    focusDestinationRef.current = focusDestination
+    setPurchaseSuccess(null)
+  }
 
   const completePurchase = (amount, label) => {
     const purchased = purchaseGiftCard(amount, label, paymentChannel)
@@ -86,6 +133,7 @@ export default function GiftCardsPage() {
   }
 
   const purchaseSelectedGiftCard = () => {
+    purchaseTriggerRef.current = document.activeElement
     if (selectionMode === 'custom') {
       const validationError = validateCustomAmount(customAmount)
       if (validationError) {
@@ -104,6 +152,7 @@ export default function GiftCardsPage() {
 
   return (
     <div className="page gift-cards-page">
+      <div className="gift-page-body" ref={pageContentRef}>
       <header className="gift-hero">
         <div>
           <span className="demo-pill">礼品卡与金额为演示数据</span>
@@ -124,24 +173,24 @@ export default function GiftCardsPage() {
         </div>
         <div className="gift-purchase-panel">
           <div className="gift-amount-grid" aria-label="固定礼品卡面值">
-          {giftCardOptions.map((option) => (
-            <button
-              aria-label={`选择 ¥${option.amount}`}
-              aria-pressed={selectionMode === 'fixed' && selectedAmount === option.amount}
-              className={selectionMode === 'fixed' && selectedAmount === option.amount ? 'is-active' : ''}
-              key={option.id}
-              type="button"
-              onClick={() => {
-                setSelectionMode('fixed')
-                setSelectedAmount(option.amount)
-                setCustomAmount('')
-                setCustomError('')
-              }}
-            >
-              <small>{option.label}</small>
-              <strong>¥{option.amount}</strong>
-            </button>
-          ))}
+            {giftCardOptions.map((option) => (
+              <button
+                aria-label={`选择 ¥${option.amount}`}
+                aria-pressed={selectionMode === 'fixed' && selectedAmount === option.amount}
+                className={selectionMode === 'fixed' && selectedAmount === option.amount ? 'is-active' : ''}
+                key={option.id}
+                type="button"
+                onClick={() => {
+                  setSelectionMode('fixed')
+                  setSelectedAmount(option.amount)
+                  setCustomAmount('')
+                  setCustomError('')
+                }}
+              >
+                <small>{option.label}</small>
+                <strong>¥{option.amount}</strong>
+              </button>
+            ))}
           </div>
 
           <div className={`gift-custom-amount${selectionMode === 'custom' ? ' is-active' : ''}`}>
@@ -189,7 +238,7 @@ export default function GiftCardsPage() {
             </fieldset>
             <ul className="gift-purchase-boundaries">
               <li>购买不进入商品购物车</li>
-              <li>不可使用余额或其他礼品卡</li>
+              <li>不可使用余额、其他礼品卡、积分或优惠券</li>
             </ul>
             <button className="button button--primary gift-purchase-button" type="button" onClick={purchaseSelectedGiftCard}>
               {`演示${channelLabel}购买${purchaseAmount ? ` ¥${purchaseAmount}` : ''}`}
@@ -198,7 +247,7 @@ export default function GiftCardsPage() {
         </div>
       </section>
 
-      <section className="gift-section gift-section--owned" ref={ownedSectionRef}>
+      <section className="gift-section gift-section--owned" ref={ownedSectionRef} tabIndex="-1">
         <div className="section-heading">
           <div>
             <h2>我的礼品卡</h2>
@@ -232,7 +281,7 @@ export default function GiftCardsPage() {
             >
               <GiftCardArtwork className="owned-card-artwork" />
               <div className="owned-card-value">
-                <strong>¥{card.amount}</strong>
+                <strong className={longAmountClass(card.amount).trim()}>¥{card.amount}</strong>
               </div>
               <small className="owned-card-id">{card.id}</small>
               <ArrowRight className="owned-card-arrow" size={18} aria-hidden="true" />
@@ -257,6 +306,7 @@ export default function GiftCardsPage() {
         <div><Send size={20} /><p><strong>转赠与兑入互斥</strong><span>转赠中不能兑入，领取后再由持卡人决定。</span></p></div>
         <div><BadgeAlert size={20} /><p><strong>仅未兑入可退卡</strong><span>当前演示统一按卡面值 90% 预计退款；人工只审核资格。</span></p></div>
       </section>
+      </div>
 
       {purchaseSuccess && (
         <div className="success-dialog-backdrop" role="presentation">
@@ -264,23 +314,21 @@ export default function GiftCardsPage() {
             aria-labelledby="gift-purchase-success-title"
             aria-modal="true"
             className="success-dialog"
+            ref={purchaseDialogRef}
             role="dialog"
           >
             <span className="success-dialog-icon" aria-hidden="true"><Check /></span>
             <h2 id="gift-purchase-success-title">购买成功（演示）</h2>
-            <p className="success-dialog-amount">礼品卡金额 <strong>¥{purchaseSuccess.amount}</strong></p>
+            <p className="success-dialog-amount">礼品卡金额 <strong className={longAmountClass(purchaseSuccess.amount).trim()}>¥{purchaseSuccess.amount}</strong></p>
             <p>已通过{paymentChannels.find((channel) => channel.id === purchaseSuccess.paymentChannel)?.label}演示支付生成 1 张礼品卡</p>
             <p className="success-dialog-card-id">卡号：{purchaseSuccess.id}</p>
             <p>鲜味已备好，把选择留给收礼的人。</p>
             <div>
-              <button ref={closeSuccessRef} type="button" onClick={() => setPurchaseSuccess(null)}>继续选购</button>
+              <button ref={closeSuccessRef} type="button" onClick={() => closePurchaseDialog()}>继续选购</button>
               <button
                 className="button button--primary"
                 type="button"
-                onClick={() => {
-                  setPurchaseSuccess(null)
-                  ownedSectionRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
-                }}
+                onClick={() => closePurchaseDialog('wallet')}
               >查看我的礼品卡</button>
             </div>
           </section>

@@ -254,7 +254,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .gift-custom-amount { padding: 14px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
 .gift-custom-amount.is-active { border-color: var(--salmon); background: rgba(244,95,75,.07); }
 .gift-custom-amount label { display: block; color: var(--ink); font-size: 11px; font-weight: 700; }
-.gift-custom-amount > p { margin: 4px 0 10px; color: var(--ink-soft); font-size: 9px; line-height: 1.5; }
+.gift-custom-amount > p { margin: 4px 0 10px; color: var(--ink-soft); font-size: 10px; line-height: 1.5; }
 .gift-custom-amount input { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 7px; background: #04182b; color: var(--ink); font: inherit; font-variant-numeric: tabular-nums; }
 .gift-custom-amount input[aria-invalid="true"] { border-color: var(--salmon-deep); }
 .gift-purchase-summary { padding: 16px; border: 1px solid var(--line); border-radius: 9px; background: var(--paper-deep); }
@@ -265,7 +265,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .gift-payment-channels label { min-height: 44px; padding: 0 12px; display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 7px; background: rgba(184,205,222,.06); color: #d9e3ea; cursor: pointer; font-size: 11px; }
 .gift-payment-channels label.is-active { border-color: var(--salmon); background: rgba(244,95,75,.1); color: var(--ink); font-weight: 700; }
 .gift-payment-channels input { margin: 0; accent-color: var(--salmon); }
-.gift-purchase-boundaries { margin: 13px 0 15px; padding: 0; display: grid; gap: 5px; color: var(--ink-soft); font-size: 9px; line-height: 1.5; list-style: none; }
+.gift-purchase-boundaries { margin: 13px 0 15px; padding: 0; display: grid; gap: 5px; color: var(--ink-soft); font-size: 10px; line-height: 1.5; list-style: none; }
 .gift-purchase-boundaries li::before { content: "×"; margin-right: 6px; color: var(--salmon-deep); font-weight: 800; }
 .gift-purchase-button { width: 100%; }
 .field-error { margin: 0; color: #b64034 !important; font-size: 10px !important; }
@@ -282,6 +282,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .owned-card-value { position: absolute; z-index: 1; top: 30%; left: 7%; }
 .owned-card-value strong { display: block; }
 .owned-card-value strong { color: var(--sea); font-family: inherit; font-size: 36px; font-weight: 800; letter-spacing: -.045em; line-height: 1; text-shadow: 0 1px 0 rgba(255,255,255,.78); }
+.owned-card-value strong.is-long-amount { max-width: 78%; font-size: clamp(17px, 5.5vw, 24px); letter-spacing: -.025em; overflow-wrap: anywhere; }
 .owned-card-id { position: absolute; z-index: 1; right: 18px; bottom: 17px; color: rgba(3,22,41,.76); font-size: 8px; font-variant-numeric: tabular-nums; font-weight: 650; }
 .owned-card-arrow { position: absolute; z-index: 1; top: 50%; right: 18px; color: rgba(3,22,41,.76); transform: translateY(-50%); }
 .owned-card--redeemed,
@@ -289,7 +290,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .owned-cards-empty { min-height: 190px; padding: 28px 20px; display: grid; place-items: center; align-content: center; gap: 7px; border: 1px dashed rgba(201,211,220,.25); border-radius: 9px; background: var(--paper-deep); color: var(--ink-soft); text-align: center; }
 .owned-cards-empty svg { color: var(--silver); }
 .owned-cards-empty strong { color: var(--ink); font-size: 13px; }
-.owned-cards-empty p { margin: 0; font-size: 9px; line-height: 1.55; }
+.owned-cards-empty p { margin: 0; font-size: 10px; line-height: 1.55; }
 .owned-cards-empty button { min-height: 44px; margin-top: 6px; padding: 0 15px; border: 1px solid rgba(255,112,92,.58); border-radius: 7px; background: transparent; color: var(--salmon-deep); cursor: pointer; font-size: 10px; font-weight: 700; }
 .gift-rules { margin: 8px 20px 28px; padding: 20px 0 2px; border-top: 1px solid var(--line); }
 .gift-rules h2 { margin: 0 0 18px; font-family: Georgia, "Songti SC", serif; font-size: 21px; }
@@ -303,6 +304,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .gift-card-large-artwork { position: absolute; z-index: -2; inset: 0; border-radius: inherit; }
 .gift-card-large::after { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(180deg, rgba(233,239,244,.08), transparent 42%, rgba(230,236,241,.36)); pointer-events: none; }
 .gift-card-large-value { position: absolute; z-index: 1; top: 30%; left: 7%; color: var(--sea); font-family: inherit; font-size: 44px; font-weight: 800; letter-spacing: -.045em; line-height: 1; text-shadow: 0 1px 0 rgba(255,255,255,.78); }
+.gift-card-large-value.is-long-amount { max-width: 78%; font-size: clamp(19px, 6vw, 28px); letter-spacing: -.025em; overflow-wrap: anywhere; }
 .gift-card-large-id { position: absolute; z-index: 1; right: 22px; bottom: 20px; color: rgba(3,22,41,.72); font-size: 9px; font-variant-numeric: tabular-nums; font-weight: 650; }
 .gift-card-large--redeemed,
 .gift-card-large--returned { filter: saturate(.62); }
@@ -333,6 +335,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .success-dialog p { margin: 10px auto 0; max-width: 29ch; color: #b8c8d5; font-size: 11px; line-height: 1.65; }
 .success-dialog .success-dialog-amount { margin-top: 18px; color: #dce5ec; }
 .success-dialog-amount strong { display: block; margin-top: 4px; color: var(--salmon-deep); font-size: 34px; font-variant-numeric: tabular-nums; letter-spacing: -.04em; }
+.success-dialog-amount strong.is-long-amount { font-size: clamp(18px, 5.6vw, 24px); letter-spacing: -.02em; overflow-wrap: anywhere; }
 .success-dialog .success-dialog-card-id { color: #dce5ec; font-variant-numeric: tabular-nums; font-weight: 700; }
 .success-dialog > div { margin-top: 22px; display: grid; grid-template-columns: 1fr 1.25fr; gap: 9px; }
 .success-dialog > div > button:first-child { min-height: 47px; border: 1px solid var(--line); border-radius: 7px; background: transparent; color: #c6d3dd; cursor: pointer; }

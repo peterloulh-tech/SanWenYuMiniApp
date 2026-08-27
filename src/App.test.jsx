@@ -165,6 +165,7 @@ describe('应用框架', () => {
 
     expect(screen.getAllByRole('button', { name: /选择 ¥/ })).toHaveLength(6)
     expect(screen.getByRole('button', { name: '演示微信购买 ¥500' })).toBeInTheDocument()
+    expect(screen.getByText('不可使用余额、其他礼品卡、积分或优惠券')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: '选择 ¥5000' }))
     await user.click(screen.getByRole('radio', { name: '支付宝' }))
@@ -179,6 +180,32 @@ describe('应用框架', () => {
     const ownedSection = screen.getByRole('heading', { name: '我的礼品卡' }).closest('section')
     expect(within(ownedSection).getByRole('button', { name: '未兑入 2 张' })).toBeInTheDocument()
     expect(within(ownedSection).getAllByText('¥5000')).toHaveLength(1)
+  })
+
+  it('购买成功弹窗限制键盘焦点并在关闭后回到购买按钮', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter initialEntries={['/gift-cards']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    const purchaseButton = screen.getByRole('button', { name: '演示微信购买 ¥500' })
+    await user.click(purchaseButton)
+
+    const dialog = screen.getByRole('dialog', { name: '购买成功（演示）' })
+    const continueButton = within(dialog).getByRole('button', { name: '继续选购' })
+    const walletButton = within(dialog).getByRole('button', { name: '查看我的礼品卡' })
+    expect(continueButton).toHaveFocus()
+
+    await user.tab({ shift: true })
+    expect(walletButton).toHaveFocus()
+    await user.tab()
+    expect(continueButton).toHaveFocus()
+
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog', { name: '购买成功（演示）' })).not.toBeInTheDocument()
+    expect(purchaseButton).toHaveFocus()
   })
 
   it('自定义金额验证通过后复用单一购买动作', async () => {
@@ -210,6 +237,30 @@ describe('应用框架', () => {
 
     const ownedSection = screen.getByRole('heading', { name: '我的礼品卡' }).closest('section')
     expect(within(ownedSection).getAllByText('¥1234')).toHaveLength(1)
+  })
+
+  it('合法的最大自定义金额在弹窗、卡包和详情中使用长金额样式', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter initialEntries={['/gift-cards']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    const maximumAmount = '90071992547409'
+    await user.type(screen.getByLabelText('自定义金额（元）'), maximumAmount)
+    await user.click(screen.getByRole('button', { name: `演示微信购买 ¥${maximumAmount}` }))
+
+    const dialog = screen.getByRole('dialog', { name: '购买成功（演示）' })
+    expect(within(dialog).getByText(`¥${maximumAmount}`)).toHaveClass('is-long-amount')
+    await user.click(within(dialog).getByRole('button', { name: '查看我的礼品卡' }))
+
+    const ownedSection = screen.getByRole('heading', { name: '我的礼品卡' }).closest('section')
+    const newCard = within(ownedSection).getByRole('link', { name: new RegExp(`金额 ¥${maximumAmount}`) })
+    expect(within(newCard).getByText(`¥${maximumAmount}`)).toHaveClass('is-long-amount')
+    await user.click(newCard)
+
+    expect(screen.getByText(`¥${maximumAmount}`)).toHaveClass('is-long-amount')
   })
 
   it('礼品卡筛选无结果时给出对应空态和返回选购入口', async () => {
