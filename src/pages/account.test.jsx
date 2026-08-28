@@ -1,12 +1,12 @@
 import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import App from '../App'
 import { DEMO_SESSION_STORAGE_KEY, createInitialDemoState } from '../store/sessionState'
 
-function renderAccount() {
+function renderAccount(initialEntry = '/account') {
   return render(<App />, {
-    wrapper: ({ children }) => <MemoryRouter initialEntries={['/account']}>{children}</MemoryRouter>,
+    wrapper: ({ children }) => <MemoryRouter initialEntries={[initialEntry]}>{children}</MemoryRouter>,
   })
 }
 
@@ -56,4 +56,30 @@ it('余额明细和订单没有记录时显示明确空态', () => {
   expect(screen.getByText('暂无演示余额明细')).toBeInTheDocument()
   expect(screen.getByText('暂无演示订单')).toBeInTheDocument()
   expect(screen.getByRole('link', { name: /订单状态.*0/ })).toHaveAttribute('href', '/orders')
+})
+
+it('减少动态效果时退卡锚点使用即时滚动', () => {
+  const originalMatchMedia = Object.getOwnPropertyDescriptor(window, 'matchMedia')
+  const originalScrollIntoView = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'scrollIntoView')
+  const scrollIntoView = vi.fn()
+
+  Object.defineProperty(window, 'matchMedia', {
+    configurable: true,
+    value: vi.fn().mockReturnValue({ matches: true }),
+  })
+  Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
+    configurable: true,
+    value: scrollIntoView,
+  })
+
+  try {
+    renderAccount('/account#returns')
+
+    expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'auto', block: 'start' })
+  } finally {
+    if (originalMatchMedia) Object.defineProperty(window, 'matchMedia', originalMatchMedia)
+    else delete window.matchMedia
+    if (originalScrollIntoView) Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', originalScrollIntoView)
+    else delete HTMLElement.prototype.scrollIntoView
+  }
 })

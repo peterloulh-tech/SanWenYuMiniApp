@@ -42,7 +42,8 @@ export default function AccountPage() {
 
   useEffect(() => {
     if (hash === '#returns') {
-      document.getElementById('returns')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+      const behavior = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+      document.getElementById('returns')?.scrollIntoView?.({ behavior, block: 'start' })
     }
   }, [hash])
 
