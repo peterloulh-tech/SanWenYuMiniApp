@@ -43,7 +43,7 @@ export default function AccountPage() {
       <header className="account-hero">
         <span className="demo-pill">演示账户与余额</span>
         <h1>我的账户</h1>
-        <p>{demoAccount.name}</p>
+        <p>晚上好，{demoAccount.name}</p>
         <strong className={`account-balance${longAmountClass(balance)}`}>¥{formatAmount(balance)}</strong>
         <small><span>商城可用演示余额</span><em>不代表真实资金</em></small>
       </header>

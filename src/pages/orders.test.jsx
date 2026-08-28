@@ -51,7 +51,7 @@ describe('演示订单与物流链路', () => {
       </MemoryRouter>,
     )
 
-    expect(screen.getByRole('link', { name: '订单状态' })).toHaveAttribute('href', '/orders')
+    expect(screen.getByRole('link', { name: /订单状态.*2/ })).toHaveAttribute('href', '/orders')
     expect(screen.getByRole('link', { name: /查看全部订单/ })).toHaveAttribute('href', '/orders')
     expect(screen.getByRole('link', { name: /查看订单 DEMO-20260818/ })).toHaveAttribute('href', '/orders/DEMO-20260818')
   })
