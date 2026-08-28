@@ -23,6 +23,10 @@ function formatAmount(amount) {
   return Number.isInteger(amount) ? String(amount) : amount.toFixed(2)
 }
 
+function longAmountClass(amount) {
+  return String(amount).length > 9 ? ' is-long-amount' : ''
+}
+
 export default function AccountPage() {
   const { balance, giftCards, giftCardTransfers, orders, transactions } = useDemo()
   const returnCards = giftCards.filter((card) => ['return_pending', 'returned'].includes(card.status))
@@ -40,7 +44,7 @@ export default function AccountPage() {
         <span className="demo-pill">演示账户与余额</span>
         <h1>我的账户</h1>
         <p>{demoAccount.name}</p>
-        <strong className="account-balance">¥{formatAmount(balance)}</strong>
+        <strong className={`account-balance${longAmountClass(balance)}`}>¥{formatAmount(balance)}</strong>
         <small><span>商城可用演示余额</span><em>不代表真实资金</em></small>
       </header>
 
@@ -84,7 +88,7 @@ export default function AccountPage() {
                   {transaction.type === 'income' ? <ArrowDownLeft size={16} /> : <ArrowUpRight size={16} />}
                 </span>
                 <p><strong>{transaction.title}</strong><small>{transaction.date}</small></p>
-                <b>{transaction.type === 'income' ? '+' : '-'}¥{formatAmount(transaction.amount)}</b>
+                <b className={longAmountClass(transaction.amount)}>{transaction.type === 'income' ? '+' : '-'}¥{formatAmount(transaction.amount)}</b>
               </div>
             ))}
           </div>
