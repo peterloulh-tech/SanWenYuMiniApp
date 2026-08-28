@@ -18,7 +18,7 @@ it('账户首页展示余额、四类业务记录计数和现有页面入口', (
   expect(screen.getByRole('link', { name: /订单状态.*2/ })).toHaveAttribute('href', '/orders')
   expect(screen.getByRole('link', { name: /礼品卡资产.*4/ })).toHaveAttribute('href', '/gift-cards')
   expect(screen.getByRole('link', { name: /转赠记录.*3/ })).toHaveAttribute('href', '/gift-card-transfers')
-  expect(screen.getByRole('link', { name: /退卡进度.*2/ })).toHaveAttribute('href', '#returns')
+  expect(screen.getByRole('link', { name: /退卡进度.*2/ })).toHaveAttribute('href', '/account#returns')
   expect(screen.getByRole('heading', { name: '余额明细' }).closest('section')).toHaveTextContent('+¥500')
   expect(screen.getByText('本页不构成真实资产、交易、退款、物流或账户记录。')).toBeInTheDocument()
 })

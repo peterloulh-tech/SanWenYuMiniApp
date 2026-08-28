@@ -49,7 +49,7 @@ export function getAccountRecordGroups(state) {
       id: 'returns',
       label: '退卡进度',
       count: summary.returnPendingCount + summary.returnedCount,
-      href: '#returns',
+      href: '/account#returns',
       description: '查看退卡审核与终态演示',
     },
   ]

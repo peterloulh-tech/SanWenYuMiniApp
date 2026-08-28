@@ -44,7 +44,7 @@ describe('账户摘要选择器', () => {
       { id: 'orders', href: '/orders', count: 0 },
       { id: 'gift-cards', href: '/gift-cards', count: 0 },
       { id: 'gift-card-transfers', href: '/gift-card-transfers', count: 0 },
-      { id: 'returns', href: '#returns', count: 0 },
+      { id: 'returns', href: '/account#returns', count: 0 },
     ])
   })
 })

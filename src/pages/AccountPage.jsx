@@ -7,7 +7,8 @@ import {
   RotateCcw,
   Send,
 } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { demoAccount } from '../data/mockData'
 import { getAccountRecordGroups } from '../domain/account'
 import { useDemo } from '../store/DemoContext'
@@ -29,6 +30,7 @@ function longAmountClass(amount) {
 
 export default function AccountPage() {
   const { balance, giftCards, giftCardTransfers, orders, transactions } = useDemo()
+  const { hash } = useLocation()
   const returnCards = giftCards.filter((card) => ['return_pending', 'returned'].includes(card.status))
   const recordGroups = getAccountRecordGroups({
     balance,
@@ -37,6 +39,12 @@ export default function AccountPage() {
     giftCards,
     giftCardTransfers,
   })
+
+  useEffect(() => {
+    if (hash === '#returns') {
+      document.getElementById('returns')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+    }
+  }, [hash])
 
   return (
     <div className="page account-page">
@@ -69,11 +77,7 @@ export default function AccountPage() {
             )
             const ariaLabel = `${group.label} ${group.count} 项，${group.description}`
 
-            return group.href.startsWith('#') ? (
-              <a aria-label={ariaLabel} href={group.href} key={group.id}>{content}</a>
-            ) : (
-              <Link aria-label={ariaLabel} to={group.href} key={group.id}>{content}</Link>
-            )
+            return <Link aria-label={ariaLabel} to={group.href} key={group.id}>{content}</Link>
           })}
         </div>
       </section>
