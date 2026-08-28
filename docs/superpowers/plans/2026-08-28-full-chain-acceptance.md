@@ -220,6 +220,6 @@ git add docs/CURRENT_STATE.md docs/PAGES_AND_FLOWS.md docs/superpowers/plans/202
 git commit -m "docs: complete task 18 acceptance"
 ```
 
-- [ ] **Step 4: 同步 Dashi 并进入审查**
+- [x] **Step 4: 同步 Dashi 并进入审查**
 
 重读 `ENTERPRISEMI-18` 获取最新版本，添加一条包含实际完成、精确测试数、构建/扫描/浏览器结果、文档同步、有效限制和本地提交号的交付评论，然后使用最新 `version` 移动到 `in_review`。未经用户明确验收不移动到 `done`。
