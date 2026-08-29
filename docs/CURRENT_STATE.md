@@ -21,6 +21,7 @@
 - ENTERPRISEMI-17 已完成我的账户、余额明细与业务记录中心实现，用户已确认验收并标记 `done`。
 - ENTERPRISEMI-18 已完成全链路自动化、四类视口与真实点击验收，用户已确认验收并标记 `done`。
 - ENTERPRISEMI-19 已经用户确认并标记 `done`。
+- 已按用户于 2026-08-29 的明确授权，将源码与项目文档推送至公开仓库 `peterloulh-tech/SanWenYuMiniApp` 的 `source/codex-static-demo-mvp` 分支，并将当前 Pages 生产构建更新至 `main`。
 
 ## 已确认视觉素材
 
@@ -130,7 +131,8 @@
 ## 固定边界
 
 - 只做本地前端静态演示，不连接真实后端、支付、身份、退款、资金账户或运营后台。
-- 未经用户明确授权，不上传、发布或同步代码、文档和素材。
+- 已获用户明确授权发布当前源码分支与仅含生产构建产物的公网演示；后续未经用户明确授权，不再上传、发布或同步新的代码、文档和素材。
+- 公网演示地址：`https://peterloulh-tech.github.io/SanWenYuMiniApp/`；源码分支：`source/codex-static-demo-mvp`。
 
 ## ENTERPRISEMI-16 交付结果
 
